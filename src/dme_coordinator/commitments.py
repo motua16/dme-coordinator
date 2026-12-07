@@ -17,7 +17,11 @@ def promise(case: Case, party: str, what: str, fulfilled_by: str, due: datetime,
     c = Commitment(id=len(case.commitments) + 1, party=party, what=what, fulfilled_by=fulfilled_by,
                    due=due, created_at=case.now, after_fact=len(case.facts), source=source)
     case.commitments.append(c)
-    case.log("promise", f"{party} promised to {what} by {due:%a %b %d %H:%M}", commitment=c.id)
+    if source == "policy":  # they gave no date; we hold them to one anyway
+        msg = f"no date given; policy deadline for {party} to {what}: {due:%a %b %d %H:%M}"
+    else:
+        msg = f"{party} promised to {what} by {due:%a %b %d %H:%M}"
+    case.log("promise", msg, commitment=c.id)
     return c
 
 

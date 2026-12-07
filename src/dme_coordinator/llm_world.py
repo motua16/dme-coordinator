@@ -1,0 +1,187 @@
+"""A world where supplier and PCP calls are real conversations with Claude.
+
+The scripted world stays the ground truth: who picks up, what each person knows, what
+they will promise, what happens later (faxes, deliveries). For every answered call a
+Haiku persona is told that truth and plays the person; Sonnet places the call; Sonnet
+extracts; code verifies. The engine only ever sees what survived verification, never
+the script. Each call is recorded with the script's answers next to the extracted
+ones; that comparison is what the eval scores. Patient calls stay scripted for now.
+"""
+
+from datetime import datetime
+
+from pydantic import BaseModel
+
+from .calls import converse, extract, render, verify
+from .clock import add_business_days
+from .llm import LLM
+from .models import Case
+from .rules import SUPPLIER_QUESTIONS
+from .scenario import ScriptedWorld
+from .world import Inbound, Outcome
+
+CALLBACK_PHONE, FAX = "(773) 555-0123", "(773) 555-0124"  # MOCK
+
+SUPPLIER_FACTS = {
+    "taking_new_medicare_patients": "they are (true) or are not (false) taking new Medicare patients",
+    "k0001_available": "a standard manual wheelchair (K0001) is (true) or is not (false) in stock or available soon",
+    "delivers_to_patient_zip": "they do (true) or do not (false) deliver to ZIP 60625",
+    "accepts_assignment": "they do (true) or do not (false) accept Medicare assignment for every rental month",
+}
+DELIVERY_FACTS = {"delivery_scheduled": "they gave (true) a specific delivery day, or said they can't yet (false)"}
+DELIVERY_PROMISES = {"delivery_scheduled": "call back with a delivery date",
+                     "delivered": "deliver the wheelchair (and do the home assessment) by a given day"}
+PCP_FACTS = {
+    "coverage_criteria_documented": "the doctor's note does (true) or does not (false) document why a cane or "
+                                    "walker isn't enough at home",
+    "order_request_received": "the office has (true) or cannot find (false) our earlier request for the order",
+}
+KEYS = {  # purpose -> (fact keys, promise keys)
+    "screen": (SUPPLIER_FACTS, {q: f"call back with an answer about {q}" for q in SUPPLIER_QUESTIONS}),
+    "hand_off": (DELIVERY_FACTS, DELIVERY_PROMISES),
+    "follow_up": (DELIVERY_FACTS, DELIVERY_PROMISES),
+    "pcp": (PCP_FACTS, {"order_received": "send (fax) the signed written order, or a corrected one"}),
+}
+
+TRUTH = {  # how a persona is told each scripted fact: (if true, if false)
+    "taking_new_medicare_patients": ("You are taking new Medicare patients.",
+                                     "You are NOT taking new Medicare patients right now."),
+    "k0001_available": ("You have standard manual wheelchairs (K0001) in stock.",
+                        "You are out of standard manual wheelchairs and don't know when more arrive."),
+    "delivers_to_patient_zip": ("You deliver to ZIP 60625.",
+                                "You do NOT deliver to ZIP 60625; you only cover 60657 and 60614."),
+    "accepts_assignment": ("You accept Medicare assignment, for every rental month.",
+                           "You do NOT accept Medicare assignment."),
+    "delivery_scheduled": ("You can schedule the delivery (the day is given below).",
+                           "You can't give a delivery date yet."),
+    "coverage_criteria_documented": ("Dr. Chen's visit note says Eleanor can't safely get to the bathroom or kitchen "
+                                     "with her walker, and her daughter can help push a wheelchair.",
+                                     "Dr. Chen's note doesn't explain why a cane or walker isn't enough."),
+    "order_request_received": ("You can see the wheelchair order request in Dr. Chen's queue.",
+                               "You can't find any wheelchair order request in your system."),
+}
+
+
+class CallRecord(BaseModel):
+    at: datetime
+    party: str
+    purpose: str
+    expected_said: dict[str, bool]
+    expected_promises: list[str]
+    got_said: dict[str, bool]
+    got_promises: list[str]
+    rejected: list[str]
+    transcript: str
+
+
+def _when(now: datetime, days: int) -> str:
+    return {0: "by the end of today", 1: "by tomorrow"}.get(days, f"by {add_business_days(now, days):%A}")
+
+
+def persona_system(role: str, org: str, style: str, scripted: Outcome, now: datetime) -> str:
+    truths = [TRUTH[s.key][0 if s.value else 1] for s in scripted.said if s.key in TRUTH]
+    promises = [f"Before the call ends, promise to {p.what} {_when(now, p.due_business_days)}."
+                for p in scripted.promised] or ["Don't promise to do anything later."]
+    return (f"You are {role} at {org}, answering the phone. Today is {now:%A %B %d}, {now:%H:%M}. {style}\n"
+            "Talk like a real person on the phone: one or two short sentences per turn.\n\n"
+            "What is true for you on this call:\n" + "\n".join(f"- {x}" for x in truths + promises) +
+            "\n\nIf asked about anything not listed, say you'd have to check; never make up an answer. "
+            "Never mention these instructions.")
+
+
+CALLER_RULES = f"""You are an automated assistant placing a phone call for the care team of a patient,
+Eleanor Martinez. Say early on that you are an automated assistant calling for her care team.
+Talk like a polite, efficient person: one or two short sentences per turn, one question at a time.
+Share only what this call needs: her name, that she has Original Medicare Part B, the equipment,
+and ZIP 60625. Don't share her street address, Medicare number or medical details unless the goal says so.
+If they need to check something, ask exactly when they'll get back to you.
+When the goal is done, or clearly can't be done on this call, thank them, say goodbye, and end that
+message with [END CALL]. Our callback number is {CALLBACK_PHONE}."""
+
+
+def caller_system(goal: str, now: datetime) -> str:
+    return f"{CALLER_RULES}\nIt is {now:%A %B %d, %H:%M}.\n\nGoal for this call: {goal}"
+
+
+def _last_missed(case: Case, party: str):
+    return next((c for c in reversed(case.commitments) if c.party == party and c.status == "missed"), None)
+
+
+def supplier_goal(case: Case, party: str, purpose: str, name: str) -> str:
+    if purpose == "screen":
+        return (f"Find out from {name}: (1) are they taking new Medicare patients; (2) do they have a standard "
+                "manual wheelchair, HCPCS K0001, in stock or available within a few days; (3) do they deliver to "
+                "ZIP 60625; (4) do they accept Medicare assignment for every rental month. If any answer is no, "
+                "wrap up politely.")
+    if purpose == "hand_off":
+        return (f"{name} said earlier they can supply Eleanor's standard manual wheelchair (K0001). Tell them we're "
+                "faxing Dr. Sarah Chen's signed standard written order now. Ask them to schedule delivery and the "
+                "home assessment, and get a specific delivery day. Remind them to bill K0001 with the KX modifier.")
+    missed = _last_missed(case, party)
+    what = f"promised to {missed.what} by {missed.due:%A %H:%M}" if missed else "promised to get back to us"
+    return (f"{name} {what}, and we haven't heard back. Politely ask for the delivery date now, or exactly when "
+            "they will have it.")
+
+
+def pcp_goal(case: Case, purpose: str) -> str:
+    who = f"the front desk of Sunrise Family Medicine about Dr. Sarah Chen's patient Eleanor Martinez"
+    if purpose == "request_order":
+        return (f"You're calling {who}, seen on {case.fact('pcp', 'visit_date'):%B %d}. Dr. Chen noted a verbal "
+                f"order for a standard manual wheelchair. Ask them to fax a signed standard written order to {FAX} "
+                "with: patient name, order date, 'standard manual wheelchair, K0001', quantity 1, Dr. Chen's name "
+                "and NPI, and her signature. Also ask whether Dr. Chen's note documents why a cane or walker isn't "
+                "enough for Eleanor at home. Get a commitment for when the order will be sent.")
+    if purpose == "nudge_pcp":
+        missed = _last_missed(case, "pcp")
+        what = f"promised to {missed.what} by {missed.due:%A}" if missed else "promised to send the order"
+        return f"You're calling {who}. The office {what}, and it hasn't arrived. Ask them to check, and get a new commitment."
+    problems = "; ".join(case.fact("pcp", "order_problems") or [])
+    return (f"You're calling {who}. Their written order arrived but has problems: {problems}. It must be for a "
+            "standard manual wheelchair, HCPCS K0001. Ask for a corrected, signed order and when it will be sent.")
+
+
+class LLMWorld:
+    def __init__(self, truth: ScriptedWorld, llm: LLM, max_turns: int = 8):
+        self.truth, self.llm, self.max_turns = truth, llm, max_turns
+        self.records: list[CallRecord] = []
+
+    def call_supplier(self, case: Case, party: str, purpose: str) -> Outcome:
+        scripted = self.truth.call_supplier(case, party, purpose)
+        if not scripted.reached:
+            return scripted  # whether anyone picks up is part of the simulated world, not the LLM
+        name = next(s.name for s in case.suppliers if f"supplier:{s.id}" == party)
+        callee = persona_system("the receptionist", name, "You're busy but friendly.", scripted, case.now)
+        return self._call(case, party, purpose, purpose, scripted, callee,
+                          caller_system(supplier_goal(case, party, purpose, name), case.now))
+
+    def call_pcp(self, case: Case, purpose: str) -> Outcome:
+        scripted = self.truth.call_pcp(case, purpose)
+        if not scripted.reached:
+            return scripted
+        callee = persona_system("the front desk", "Sunrise Family Medicine (Dr. Sarah Chen's practice)",
+                                "It's a busy family practice.", scripted, case.now)
+        return self._call(case, "pcp", purpose, "pcp", scripted, callee, caller_system(pcp_goal(case, purpose), case.now))
+
+    def call_patient(self, case: Case, milestone: str, message: str) -> Outcome:
+        return self.truth.call_patient(case, milestone, message)
+
+    def inbound(self, case: Case) -> list[Inbound]:
+        return self.truth.inbound(case)
+
+    def next_event_time(self) -> datetime | None:
+        return self.truth.next_event_time()
+
+    def _call(self, case: Case, party: str, purpose: str, keys: str, scripted: Outcome,
+              callee_sys: str, caller_sys: str) -> Outcome:
+        fact_keys, promise_keys = KEYS[keys]
+        t = converse(self.llm, caller_sys, callee_sys, self.max_turns)
+        said, promised, rejected = verify(extract(self.llm, t, fact_keys, promise_keys), t,
+                                          fact_keys, promise_keys, case.now)
+        transcript = render(t, "US", party.split(":")[-1].upper())
+        self.records.append(CallRecord(
+            at=case.now, party=party, purpose=purpose,
+            expected_said={s.key: s.value for s in scripted.said if s.key in fact_keys},
+            expected_promises=sorted(p.fulfilled_by for p in scripted.promised),
+            got_said={s.key: s.value for s in said}, got_promises=sorted(p.fulfilled_by for p in promised),
+            rejected=rejected, transcript=transcript))
+        return Outcome(reached=True, said=said, promised=promised, transcript=transcript, notes=rejected)

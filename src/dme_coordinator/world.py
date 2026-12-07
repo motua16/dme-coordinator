@@ -33,6 +33,7 @@ class Outcome(BaseModel):
     said: list[Said] = []
     promised: list[Promised] = []
     transcript: str = ""
+    notes: list[str] = []  # e.g. extracted facts rejected by the evidence check
 
 
 class Inbound(BaseModel):

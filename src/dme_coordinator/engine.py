@@ -32,6 +32,7 @@ MAX_NO_ANSWER = 3  # per party, before dropping a supplier / giving up on a pati
 MAX_PCP_NUDGES = 2
 MAX_ORDER_CORRECTIONS = 2
 MAX_SUPPLIER_FOLLOW_UPS = 1  # a second missed promise after "yes" drops the supplier
+DELIVERY_DAYS = 3  # deadline for a booked delivery when the supplier's own promise wasn't captured
 
 MILESTONES = ("case_started", "supplier_found", "delivery_scheduled", "delivered")
 BLOCKING_MILESTONES = {"delivery_scheduled"}  # the patient must confirm someone will be home
@@ -208,6 +209,8 @@ def _call(case: Case, party: str, purpose: str, out: Outcome) -> str:
     src = _source(case, "call")
     case.log("call", f"{'reached' if out.reached else 'no answer'}: {party} ({purpose})",
              party=party, purpose=purpose, reached=out.reached, source=src, transcript=out.transcript)
+    for note in out.notes:
+        case.log("rejected", note, party=party, source=src)
     if out.reached:
         case.attempts.pop(f"no_answer:{party}", None)
         _apply(case, party, out, src)
@@ -279,7 +282,11 @@ def _supplier_call(case: Case, world: World, a: Action) -> None:
         case.learn(party, "order_sent", True, source="system", evidence="faxed the signed written order")
     else:
         case.attempts[f"follow_up:{party}"] = case.attempts.get(f"follow_up:{party}", 0) + 1
-    if not out.promised and not case.fact(party, "delivery_scheduled"):
+    open_keys = {c.fulfilled_by for c in case.commitments if c.party == party and c.status == "open"}
+    if case.fact(party, "delivery_scheduled"):
+        if "delivered" not in open_keys:  # a booked delivery is always watched
+            promise(case, party, "deliver the wheelchair", "delivered", _due(case.now, DELIVERY_DAYS), source="policy")
+    elif not open_keys:
         promise(case, party, "confirm a delivery date", "delivery_scheduled", _due(case.now, 1), source="policy")
 
 
