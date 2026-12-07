@@ -74,5 +74,5 @@ def test_promises_are_logged():
     promise(case, "pcp", "send order", fulfilled_by="order_received", due=T0 + timedelta(days=1))
     case.now = T0 + timedelta(days=2)
     reconcile(case)
-    kinds = [e.kind for e in case.events]
+    kinds = [e.kind for e in case.events if e.kind.startswith("promise")]
     assert kinds == ["promise", "promise_missed"]

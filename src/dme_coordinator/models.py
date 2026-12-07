@@ -1,0 +1,114 @@
+"""Case state: everything the system knows about one patient's case.
+
+Plain data, no LLM and no I/O. The simulated clock lives on the case (`case.now`),
+so every fact, promise and event is stamped with simulated time.
+"""
+
+from datetime import datetime
+from typing import Any, Literal
+
+from pydantic import BaseModel
+
+
+class Patient(BaseModel):
+    name: str
+    age: int
+    address: str
+    zip: str
+    phone: str  # MOCK: not in intake
+    mbi: str  # MOCK: Medicare Beneficiary Identifier, not in intake
+    plan: str
+    supplemental: str | None = None
+
+
+class PCP(BaseModel):
+    name: str
+    practice: str
+    phone: str
+    npi: str  # MOCK: not in intake
+
+
+class Supplier(BaseModel):
+    """Exactly what the directory gives us: name, phone, address. Nothing else."""
+
+    id: str
+    name: str
+    phone: str
+    address: str
+    zip: str
+
+
+class Fact(BaseModel):
+    """Something we learned, and where we learned it. Facts are append-only."""
+
+    subject: str  # "pcp", "patient", "supplier:<id>"
+    key: str  # "order_received", "taking_new_patients", ...
+    value: Any
+    source: str  # "intake", "call:3", "fax:1"
+    evidence: str = ""  # exact quote from the transcript or document
+    at: datetime
+
+
+class Commitment(BaseModel):
+    """A promise someone made, with a deadline.
+
+    Kept when a truthy fact `fulfilled_by` about `party` is learned between the
+    promise and the deadline. Missed when the deadline passes without one.
+    """
+
+    id: int
+    party: str
+    what: str
+    fulfilled_by: str
+    due: datetime
+    created_at: datetime
+    source: str = ""
+    status: Literal["open", "kept", "missed"] = "open"
+
+
+class Escalation(BaseModel):
+    at: datetime
+    reason: str
+    rule: str  # the rule or policy that required a human
+    context: dict[str, Any] = {}
+
+
+class Event(BaseModel):
+    at: datetime
+    kind: str
+    msg: str
+    data: dict[str, Any] = {}
+
+
+class Case(BaseModel):
+    id: str
+    now: datetime  # the simulated clock
+    patient: Patient
+    pcp: PCP
+    hcpcs: str = "K0001"
+    suppliers: list[Supplier] = []
+    facts: list[Fact] = []
+    commitments: list[Commitment] = []
+    escalations: list[Escalation] = []
+    events: list[Event] = []
+    status: Literal["open", "done", "needs_human"] = "open"
+
+    def log(self, kind: str, msg: str, **data: Any) -> None:
+        self.events.append(Event(at=self.now, kind=kind, msg=msg, data=data))
+
+    def learn(self, subject: str, key: str, value: Any, source: str, evidence: str = "") -> Fact:
+        fact = Fact(subject=subject, key=key, value=value, source=source, evidence=evidence, at=self.now)
+        self.facts.append(fact)
+        return fact
+
+    def fact(self, subject: str, key: str, default: Any = None) -> Any:
+        """Latest value learned for (subject, key)."""
+        for f in reversed(self.facts):
+            if f.subject == subject and f.key == key:
+                return f.value
+        return default
+
+    def escalate(self, reason: str, rule: str, **context: Any) -> None:
+        self.escalations.append(Escalation(at=self.now, reason=reason, rule=rule, context=context))
+        self.status = "needs_human"
+        self.log("escalation", reason, rule=rule, **context)
