@@ -148,3 +148,29 @@ def test_planner_does_not_re_ask_while_a_promise_is_open():
     promise(case, "pcp", "send order", "order_received", due=datetime(2026, 12, 11, 17, 0))
     names = [a.name for a in next_actions(case)]
     assert "request_order" not in names and "nudge_pcp" not in names
+
+
+# --- Found in the first live run -----------------------------------------------------
+
+def test_delivery_date_without_a_delivery_promise_still_gets_a_deadline():
+    # Live run: the supplier booked a day but extraction found no "deliver by" promise,
+    # so nothing watched the delivery. A scheduled delivery must always have a deadline.
+    case = eleanor_case(now=T0)
+    pcp = [answer(said={"coverage_criteria_documented": True}, promised=[ORDER_PROMISE],
+                  later=[fax(timedelta(hours=2), VALID_ORDER)])]
+    handoff = answer(said={"delivery_scheduled": True})  # a date, but no promise extracted
+    world = ScriptedWorld(suppliers={NORTHSIDE: [answer(said=yes_to_all()), handoff]}, pcp=pcp,
+                          patient=patient_always_answers())
+    run(case, world, until=T0 + timedelta(days=10))
+    watch = [c for c in case.commitments if c.party == NORTHSIDE and c.fulfilled_by == "delivered"]
+    assert len(watch) == 1 and watch[0].source == "policy"
+    assert watch[0].status == "missed"  # and since no delivery came, it was caught
+
+
+def test_policy_deadlines_are_not_logged_as_their_promise():
+    case = eleanor_case(now=T0)
+    case.now = datetime(2026, 12, 9, 9, 0)
+    from dme_coordinator.commitments import promise
+    promise(case, "pcp", "send the order", "order_received", due=datetime(2026, 12, 11, 17, 0), source="policy")
+    msg = case.events[-1].msg
+    assert "promised" not in msg and "no date given" in msg
