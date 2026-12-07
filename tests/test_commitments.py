@@ -52,6 +52,17 @@ def test_proof_learned_before_the_promise_does_not_count():
     assert reconcile(case) == [c]
 
 
+def test_proof_from_the_same_minute_but_before_the_promise_does_not_count():
+    # Found in the demo: the wrong-code fax arrived at 15:00 and the correction was
+    # requested at 15:00; the bad fax must not count as the corrected order.
+    case = new_case()
+    case.learn("pcp", "order_received", True, source="fax:1")
+    c = promise(case, "pcp", "send a corrected order", fulfilled_by="order_received",
+                due=T0 + timedelta(days=1))
+    case.now = T0 + timedelta(days=2)
+    assert reconcile(case) == [c]
+
+
 def test_false_value_is_not_proof():
     case = new_case()
     c = promise(case, "supplier:a", "confirm delivery", fulfilled_by="delivery_confirmed",
