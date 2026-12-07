@@ -144,9 +144,11 @@ def eleanor_world() -> ScriptedWorld:
             "supplier:prairie-state-medical-supply": [
                 answer(said=yes_to_all()),
                 # Says yes at hand-off... then goes silent, twice.
-                answer(promised=[Promised(what="call back with a delivery date", fulfilled_by="delivery_scheduled",
+                answer(said={"delivery_scheduled": (False, "I don't have a delivery date yet.")},
+                       promised=[Promised(what="call back with a delivery date", fulfilled_by="delivery_scheduled",
                                           due_business_days=1)]),
-                answer(promised=[Promised(what="call back this afternoon with a delivery date",
+                answer(said={"delivery_scheduled": (False, "I still don't have the date.")},
+                       promised=[Promised(what="call back this afternoon with a delivery date",
                                           fulfilled_by="delivery_scheduled", due_business_days=0)]),
             ],
             "supplier:belmont-medical-equipment": [no_answer()],

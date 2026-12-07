@@ -52,7 +52,7 @@ TRUTH = {  # how a persona is told each scripted fact: (if true, if false)
                                 "You do NOT deliver to ZIP 60625; you only cover 60657 and 60614."),
     "accepts_assignment": ("You accept Medicare assignment, for every rental month.",
                            "You do NOT accept Medicare assignment."),
-    "delivery_scheduled": ("You can schedule the delivery (the day is given below).",
+    "delivery_scheduled": ("You can schedule the delivery now.",
                            "You can't give a delivery date yet."),
     "coverage_criteria_documented": ("Dr. Chen's visit note says Eleanor can't safely get to the bathroom or kitchen "
                                      "with her walker, and her daughter can help push a wheelchair.",
@@ -80,8 +80,11 @@ def _when(now: datetime, days: int) -> str:
 
 def persona_system(role: str, org: str, style: str, scripted: Outcome, now: datetime) -> str:
     truths = [TRUTH[s.key][0 if s.value else 1] for s in scripted.said if s.key in TRUTH]
-    promises = [f"Before the call ends, promise to {p.what} {_when(now, p.due_business_days)}."
-                for p in scripted.promised] or ["Don't promise to do anything later."]
+    delivery = next((p for p in scripted.promised if p.fulfilled_by == "delivered"), None)
+    if delivery:  # name the day, so the persona doesn't invent a different one
+        truths.append(f"The delivery and home assessment day is {add_business_days(now, delivery.due_business_days):%A %B %d}.")
+    promises = [f"Before the call ends, clearly commit that you will {p.what} {_when(now, p.due_business_days)}, "
+                "using those timing words." for p in scripted.promised] or ["Don't promise to do anything later."]
     return (f"You are {role} at {org}, answering the phone. Today is {now:%A %B %d}, {now:%H:%M}. {style}\n"
             "Talk like a real person on the phone: one or two short sentences per turn.\n\n"
             "What is true for you on this call:\n" + "\n".join(f"- {x}" for x in truths + promises) +
@@ -124,9 +127,12 @@ def supplier_goal(case: Case, party: str, purpose: str, name: str) -> str:
 
 
 def pcp_goal(case: Case, purpose: str) -> str:
-    who = f"the front desk of Sunrise Family Medicine about Dr. Sarah Chen's patient Eleanor Martinez"
+    who = (f"the front desk of Sunrise Family Medicine about Dr. Sarah Chen's patient Eleanor Martinez "
+           f"(seen {case.fact('pcp', 'visit_date'):%B %d}; the order is for a standard manual wheelchair, K0001). "
+           f"If they need to verify her identity, her date of birth is {case.patient.dob:%B %d, %Y}; you may share "
+           "it with her own doctor's office only")
     if purpose == "request_order":
-        return (f"You're calling {who}, seen on {case.fact('pcp', 'visit_date'):%B %d}. Dr. Chen noted a verbal "
+        return (f"You're calling {who}. Dr. Chen noted a verbal "
                 f"order for a standard manual wheelchair. Ask them to fax a signed standard written order to {FAX} "
                 "with: patient name, order date, 'standard manual wheelchair, K0001', quantity 1, Dr. Chen's name "
                 "and NPI, and her signature. Also ask whether Dr. Chen's note documents why a cane or walker isn't "

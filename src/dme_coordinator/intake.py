@@ -1,13 +1,13 @@
 """Intake: Eleanor's case as documented, plus the supplier directory.
 
 Everything here comes from the brief, except fields marked MOCK, which the
-system needs but intake doesn't give (a phone number for the patient, an MBI,
+system needs but intake doesn't give (the patient's phone, date of birth and MBI,
 the PCP's NPI). They are obviously fake values.
 """
 
 import csv
 import re
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from .models import PCP, Case, Patient, Supplier
@@ -33,7 +33,7 @@ def eleanor_case(now: datetime) -> Case:
         id="eleanor-martinez-k0001",
         now=now,
         patient=Patient(
-            name="Eleanor Martinez", age=72,
+            name="Eleanor Martinez", age=72, dob=date(1954, 3, 14),  # DOB is MOCK
             address="4821 N Damen Ave, Apt 2B, Chicago, IL 60625", zip="60625",
             phone="(773) 555-0100",  # MOCK
             mbi="1EG4-TE5-MK73",  # MOCK (CMS's published example MBI format)

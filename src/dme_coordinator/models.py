@@ -13,6 +13,7 @@ from pydantic import BaseModel
 class Patient(BaseModel):
     name: str
     age: int
+    dob: date  # MOCK: not in intake; PCP offices verify identity with it
     address: str
     zip: str
     phone: str  # MOCK: not in intake
