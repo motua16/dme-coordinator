@@ -4,7 +4,7 @@ Plain data, no LLM and no I/O. The simulated clock lives on the case (`case.now`
 so every fact, promise and event is stamped with simulated time.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel
@@ -36,6 +36,24 @@ class Supplier(BaseModel):
     phone: str
     address: str
     zip: str
+
+
+class WrittenOrder(BaseModel):
+    """The PCP's standard written order (SWO), as structured fields.
+
+    In the running system an LLM extracts this from the faxed or portal document;
+    `rules.validate_order` then checks it. The LLM never decides validity.
+    """
+
+    beneficiary_name: str | None = None
+    mbi: str | None = None
+    order_date: date | None = None
+    item_description: str | None = None
+    hcpcs: str | None = None
+    quantity: int | None = None
+    practitioner_name: str | None = None
+    practitioner_npi: str | None = None
+    signature: Literal["handwritten", "electronic", "stamped", "none"] = "none"
 
 
 class Fact(BaseModel):

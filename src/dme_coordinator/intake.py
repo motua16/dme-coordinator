@@ -7,7 +7,7 @@ the PCP's NPI). They are obviously fake values.
 
 import csv
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from .models import PCP, Case, Patient, Supplier
@@ -43,7 +43,7 @@ def eleanor_case(now: datetime) -> Case:
                 phone="(312) 555-0198", npi="1234567893"),  # NPI is MOCK
         suppliers=load_suppliers(),
     )
-    case.learn("pcp", "visit_completed_days_ago", 3, source="intake")
+    case.learn("pcp", "visit_date", (now - timedelta(days=3)).date(), source="intake")
     case.learn("pcp", "verbal_order_in_chart", True, source="intake")
     case.learn("pcp", "written_order_submitted", False, source="intake")
     case.log("intake", "Case opened from intake: standard manual wheelchair (K0001), no suppliers contacted")
