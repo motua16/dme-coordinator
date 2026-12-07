@@ -1,0 +1,25 @@
+[project]
+name = "dme-coordinator"
+version = "0.1.0"
+description = "Automated DME (Medicare wheelchair) case coordination prototype"
+authors = [
+    { name = "motua16", email = "shubhamgupta16novv@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=2.18.0",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+dme-coordinator = "dme_coordinator:main"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
