@@ -7,7 +7,7 @@ authors = [
 ]
 requires-python = ">=3.11"
 dependencies = [
-    "anthropic>=2.18.0",
+    "groq>=1.7.0",
     "pydantic>=2.14.4",
     "python-dotenv>=1.2.4",
 ]
