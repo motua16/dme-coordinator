@@ -70,8 +70,8 @@ class Fact(BaseModel):
 class Commitment(BaseModel):
     """A promise someone made, with a deadline.
 
-    Kept when a truthy fact `fulfilled_by` about `party` is learned between the
-    promise and the deadline. Missed when the deadline passes without one.
+    Kept when a truthy fact `fulfilled_by` about `party` is learned after the
+    promise (by position in the fact log, since times can tie) and by the deadline. Missed when the deadline passes without one.
     """
 
     id: int
@@ -80,8 +80,10 @@ class Commitment(BaseModel):
     fulfilled_by: str
     due: datetime
     created_at: datetime
+    after_fact: int = 0  # proof must be a fact learned after this many facts (not just at a later time)
     source: str = ""
     status: Literal["open", "kept", "missed"] = "open"
+    handled: bool = False  # set once the policy has acted on a miss
 
 
 class Escalation(BaseModel):
@@ -109,6 +111,9 @@ class Case(BaseModel):
     commitments: list[Commitment] = []
     escalations: list[Escalation] = []
     events: list[Event] = []
+    orders: list[WrittenOrder] = []  # every order document received, latest last
+    attempts: dict[str, int] = {}  # bookkeeping: "call:<party>", "nudge:pcp", ...
+    next_try: dict[str, datetime] = {}  # bookkeeping: don't retry <key> before this time
     status: Literal["open", "done", "needs_human"] = "open"
 
     def log(self, kind: str, msg: str, **data: Any) -> None:

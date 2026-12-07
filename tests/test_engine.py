@@ -57,7 +57,8 @@ def test_eleanor_case_runs_to_delivery_without_a_human():
     assert any(e.kind == "action" and e.data.get("name") == "nudge_pcp" for e in case.events)
     # Failure mode 4: wrong code on the order -> caught by rule R1.3, correction requested.
     assert any(e.kind == "order_invalid" and "R1.3" in e.data["rules"] for e in case.events)
-    assert any(e.kind == "action" and e.data.get("name") == "request_correction" for e in case.events)
+    corrections = [e for e in case.events if e.kind == "action" and e.data.get("name") == "request_correction"]
+    assert len(corrections) == 1  # regression: the bad fax once counted as the corrected order
 
 
 def test_nobody_is_called_outside_business_hours():
