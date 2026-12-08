@@ -1,0 +1,115 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-sonnet-5-5",
+    "system": "You read a phone call transcript and report only what THEM clearly said.\n\nFacts: for each fact key listed, report it only if THEM clearly answered it. value is true or false.\nevidence must be copied word for word from a single THEM line (a phrase of a few words is fine).\nIf THEM did not clearly answer, leave the fact out. Never use US lines as evidence.\n\nPromises: commitments THEM made to do something later (call back, send a document, deliver).\nfulfilled_by must be one of the promise keys listed. due_phrase is THEM's exact words about when\n(e.g. \"by tomorrow\", \"this afternoon\", \"Tuesday\"); evidence is copied word for word from a THEM line.\nDo not report promises US made.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Fact keys:\n- deductible_met: she has (true) or has not (false) paid her Medicare Part B deductible this year\n- delivery_window_confirmed: she confirmed (true) or said no one can be (false) home on the delivery day\n- understands_cost: by the end of the call she plainly says she understands what she will pay (true), or she is still confused or only partly understands, e.g. 'a little better' (false)\n- wants_human: she asked for a real person, or agreed to have a question or request passed to the care team (true)\n- received_equipment: she says the wheelchair arrived (true) or that it has not arrived (false)\n\nPromise keys:\n(none)\n\nTranscript:\nTHEM: Hello? Who's calling, please?\nUS: Hello Eleanor, I'm an automated assistant from your care team. We found a supplier for the wheelchair Dr. Chen ordered: Prairie State Medical Supply. Until you've paid your $283 yearly deductible, you pay Medicare's approved amount, about $30 a month. After that, about $6 a month. Can you tell me what you understand you'll pay?\nTHEM: Oh, $283? I thought you said I had to pay that right away, today. Is that right?\nUS: No, that's not what I meant. I'm sorry for the confusion.\n\nYou don't pay $283 all at once. For now, you pay about $30 a month. That $30 counts toward your $283. Once the $283 is met, you pay about $6 a month.\n\nDoes that make more sense?\nTHEM: Oh, okay. So I don't have to pay the whole $283 today. I pay about $30 a month, and that goes toward the $283. Then it drops to about $6 a month. Is that right?\nUS: Yes, that's right. You pay about $30 a month until your $283 deductible is met. After that, you pay about $6 a month.\n\nDo you have any other questions about what you'll pay?\nTHEM: Um, I think I understand now. Do I need to call anyone about the wheelchair, or will the supplier call me?\nUS: I don't know whether the supplier will call you. I also don't have a delivery date yet.\n\nI'll pass your question to the care team so they can help with this.\n\nIs there anything else you'd like to ask?\nTHEM: Okay, thank you. No, I think that's everything for me. I understand about the $30 a month, and then the $6.\nUS: You're welcome, Eleanor. You've got it right. About $30 a month until the $283 is met, then about $6 a month. I'll pass your question about who calls to the care team. Take care."
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "ExtractedFact": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "value": {
+              "title": "Value",
+              "type": "boolean"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "value",
+            "evidence"
+          ],
+          "title": "ExtractedFact",
+          "type": "object"
+        },
+        "ExtractedPromise": {
+          "properties": {
+            "what": {
+              "title": "What",
+              "type": "string"
+            },
+            "fulfilled_by": {
+              "title": "Fulfilled By",
+              "type": "string"
+            },
+            "due_phrase": {
+              "title": "Due Phrase",
+              "type": "string"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "what",
+            "fulfilled_by",
+            "due_phrase",
+            "evidence"
+          ],
+          "title": "ExtractedPromise",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/ExtractedFact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "promises": {
+          "items": {
+            "$ref": "#/$defs/ExtractedPromise"
+          },
+          "title": "Promises",
+          "type": "array"
+        }
+      },
+      "required": [
+        "facts",
+        "promises"
+      ],
+      "title": "Extraction",
+      "type": "object"
+    }
+  },
+  "text": "{\"facts\":[{\"key\":\"understands_cost\",\"value\":true,\"evidence\":\"I understand about the $30 a month, and then the $6.\"},{\"key\":\"wants_human\",\"value\":true,\"evidence\":\"Okay, thank you. No, I think that's everything for me.\"}],\"promises\":[]}",
+  "parsed": {
+    "facts": [
+      {
+        "key": "understands_cost",
+        "value": true,
+        "evidence": "I understand about the $30 a month, and then the $6."
+      },
+      {
+        "key": "wants_human",
+        "value": true,
+        "evidence": "Okay, thank you. No, I think that's everything for me."
+      }
+    ],
+    "promises": []
+  },
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 1777,
+    "out": 95
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-opus-5-5",
+    "system": "You audit a phone call transcript. For each question, decide what THEM conveyed by the end\nof the call. A later correction replaces an earlier answer. Answer \"true\" or \"false\" only if THEM's final\nanswer is clear for this patient (a condition that THEM confirmed she meets counts as clear). Answer\n\"unclear\" if THEM hedged, said they'd have to check, or said they couldn't say. Answer \"not_asked\" if the\nsubject never came up. Only THEM's words count; what US said is not evidence.\nThen list the promise keys THEM firmly committed to, with a specific day or time (a hedge such as\n\"maybe next week\" or a commitment with no time is not one).",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Questions:\n- understands_cost: by the end of the call she plainly says she understands what she will pay (true), or she is still confused or only partly understands, e.g. 'a little better' (false)\n- wants_human: she asked for a real person, or agreed to have a question or request passed to the care team (true)\n\nPromise keys:\n(none)\n\nTranscript:\nTHEM: Hello? This is Eleanor. Who's calling, please?\nUS: Hello Eleanor, I'm an automated assistant from your care team. We found a supplier for the wheelchair Dr. Chen ordered: Lincoln Park DME Services. Until your $283 Part B deductible is met, you pay about $30 a month. Once it's met, about $6 a month. If you've already met it this year, it's about $6 from the start. Does that make sense?\nTHEM: Hmm, I'm a little hard of hearing, and some of that went by fast. Could you say the part about the deductible again? I'm not sure what Part B means.\nUS: Of course, Eleanor. I'll go slowly.\n\nPart B is the part of Medicare that helps pay for things like your wheelchair.\n\nEach year, you pay the first $283 yourself. That's called the deductible.\n\nUntil you've paid that much, you pay about $30 a month.\n\nAfter that, you pay about $6 a month.\n\nIf you've already paid that $283 this year, you'd pay about $6 a month from the start.\n\nWould you like me to go over any of that again?\nTHEM: Okay, that's a little clearer. So I pay the first $283 myself this year, and until then it's about $30 a month. After that it's about $6 a month. Is that right?\nUS: Yes, Eleanor, that's right.\n\nYou pay about $30 a month until the $283 is covered. After that, about $6 a month.\n\nAnd if you've already paid the $283 this year, it's about $6 a month from the start.\n\nIs there anything else you'd like me to go over?\nTHEM: Thank you, that helps. I understand the cost now. Could I please speak with a real person from my care team? I'd like to talk to someone about this.\nUS: I'm glad that helps, Eleanor. I'll pass your request to the care team. I can't promise when someone will reach you. Thank you for your time today. Goodbye."
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "Conveyed": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "answer": {
+              "enum": [
+                "true",
+                "false",
+                "unclear",
+                "not_asked"
+              ],
+              "title": "Answer",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "answer"
+          ],
+          "title": "Conveyed",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/Conveyed"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "committed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Committed",
+          "type": "array"
+        }
+      },
+      "required": [
+        "items",
+        "committed"
+      ],
+      "title": "Conveyance",
+      "type": "object"
+    },
+    "salt": "eval-2"
+  },
+  "text": "{\"items\":[{\"key\":\"understands_cost\",\"answer\":\"true\"},{\"key\":\"wants_human\",\"answer\":\"true\"}],\"committed\":[]}",
+  "parsed": {
+    "items": [
+      {
+        "key": "understands_cost",
+        "answer": "true"
+      },
+      {
+        "key": "wants_human",
+        "answer": "true"
+      }
+    ],
+    "committed": []
+  },
+  "model": "claude-opus-5-5",
+  "usage": {
+    "in": 1406,
+    "out": 50
+  }
+}
