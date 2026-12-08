@@ -191,3 +191,35 @@ def test_hedged_timing_is_not_a_dated_promise():
     assert promised == [] and "vague timing" in rejected[0]
     assert business_days_until("probably tomorrow", now) is None
     assert business_days_until("by tomorrow", now) == 1
+
+
+def test_identical_requests_in_parallel_call_the_api_once(tmp_path):
+    # found when replaying the eval: two threads asked the same thing, got different answers,
+    # and the second write replaced the first, so one conversation could no longer be replayed
+    import threading
+    import time
+
+    class SlowClient(FakeClient):
+        def __init__(self):
+            super().__init__()
+            outer = self
+
+            class _Messages:
+                def create(self, **kw):
+                    outer.calls += 1
+                    n = outer.calls
+                    time.sleep(0.05)
+                    return _Resp(f"answer {n}")
+
+            self.messages = _Messages()
+
+    client = SlowClient()
+    llm = LLM(cache_dir=tmp_path, client=client)
+    out = []
+    threads = [threading.Thread(target=lambda: out.append(
+        llm.chat("claude-haiku-5-5", "sys", [{"role": "user", "content": "x"}]))) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert client.calls == 1 and len(set(out)) == 1
