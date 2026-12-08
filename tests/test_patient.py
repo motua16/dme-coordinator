@@ -234,3 +234,19 @@ def test_case_is_not_marked_done_while_a_human_task_is_open(case):
     case.escalate("patient asked for a person", "OPS.patient_requested_human", blocking=False)
     acts = next_actions(case)
     assert [(a.name, a.rule) for a in acts] == [("escalate", "OPS.human_tasks_open")]
+
+
+def test_a_task_found_at_close_out_is_still_queued(case):
+    # live demo: in the delivered call she said she didn't follow the numbers, and the close-out step
+    # returned early, so the confused-about-cost task was dropped
+    delivered_state(case, received=True)
+    case.escalate("patient asked for a person", "OPS.patient_requested_human", blocking=False)
+    case.learn("patient", "understands_cost", False, source="call:9")
+    rules = [a.rule for a in next_actions(case) if a.name == "escalate"]
+    assert rules == ["OPS.patient_confused_about_cost", "OPS.human_tasks_open"]
+
+
+def test_simulated_patient_speaks_words_not_stage_directions():
+    # harness: the Haiku patient sometimes answered only "*Picks up the phone.*"
+    from dme_coordinator.llm_world import PERSONAS
+    assert "stage directions" in PERSONAS["patient"][2]
