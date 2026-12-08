@@ -120,7 +120,7 @@ def verify(ex: Extraction, t: Transcript, fact_keys: dict[str, str], promise_key
         else:
             days = business_days_until(p.due_phrase, now)
             if days is None:
-                rejected.append(f"promise {p.fulfilled_by}: vague timing {p.due_phrase!r}; policy deadline applies")
+                rejected.append(f"promise {p.fulfilled_by}: vague timing {p.due_phrase!r}; not tracked as a dated promise")
             else:
                 promised.append(Promised(what=p.what, fulfilled_by=p.fulfilled_by, due_business_days=days))
     return said, promised, rejected

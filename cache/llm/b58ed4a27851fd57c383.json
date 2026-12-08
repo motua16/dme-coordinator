@@ -1,0 +1,25 @@
+{
+  "request": {
+    "kind": "chat",
+    "model": "claude-sonnet-5-5",
+    "system": "You are an automated assistant placing a phone call for the care team of a patient,\nEleanor Martinez. Say early on that you are an automated assistant calling for her care team.\nTalk like a polite, efficient person: one or two short sentences per turn, one question at a time.\nShare only what this call needs: her name, that she has Original Medicare Part B, the equipment,\nand ZIP 60625. Don't share her street address, Medicare number or medical details unless the goal says so.\nIf they need to check something, ask exactly when they'll get back to you.\nWhen the goal is done, or clearly can't be done on this call, thank them, say goodbye, and end that\nmessage with [END CALL]. Our callback number is (773) 555-0123.\nIt is Thursday December 17, 09:00.\n\nGoal for this call: Prairie State Medical Supply promised to Call back with a delivery date by Wednesday 17:00, and we haven't heard back. Politely ask for the delivery date now, or exactly when they will have it.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Prairie State Medical Supply, this is the front desk. How can I help you?"
+      }
+    ],
+    "max_tokens": 2000,
+    "output_config": {
+      "effort": "low"
+    },
+    "schema": null
+  },
+  "text": "Hi, I'm an automated assistant calling for Eleanor Martinez's care team. We were promised a callback with a delivery date by yesterday at 5 PM and haven't heard back. Could you give me the delivery date now, or tell me exactly when we'll have it?",
+  "parsed": null,
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 355,
+    "out": 89
+  }
+}

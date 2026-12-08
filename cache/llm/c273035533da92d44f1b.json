@@ -1,0 +1,49 @@
+{
+  "request": {
+    "kind": "chat",
+    "model": "claude-sonnet-5-5",
+    "system": "You are an automated assistant placing a phone call for the care team of a patient,\nEleanor Martinez. Say early on that you are an automated assistant calling for her care team.\nTalk like a polite, efficient person: one or two short sentences per turn, one question at a time.\nShare only what this call needs: her name, that she has Original Medicare Part B, the equipment,\nand ZIP 60625. Don't share her street address, Medicare number or medical details unless the goal says so.\nIf they need to check something, ask exactly when they'll get back to you.\nWhen the goal is done, or clearly can't be done on this call, thank them, say goodbye, and end that\nmessage with [END CALL]. Our callback number is (773) 555-0123.\nIt is Friday December 18, 09:30.\n\nGoal for this call: Lincoln Park DME Services said earlier they can supply Eleanor's standard manual wheelchair (K0001). Tell them we're faxing Dr. Sarah Chen's signed standard written order now. Ask them to schedule delivery and the home assessment, and get a specific delivery day. Remind them to bill K0001 with the KX modifier.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Lincoln Park DME Services, this is the front desk. How can I help you today?"
+      },
+      {
+        "role": "assistant",
+        "content": "Hello, I'm an automated assistant calling for Eleanor Martinez's care team. You told us earlier that you can supply her standard manual wheelchair, K0001, and we're faxing Dr. Sarah Chen's signed standard written order now. Could you schedule the delivery and home assessment?"
+      },
+      {
+        "role": "user",
+        "content": "Thanks for calling. I can schedule that for you. The delivery and home assessment day we have open is Tuesday, December 22. I'll note that the signed order from Dr. Chen is coming by fax, so please make sure it arrives before then."
+      },
+      {
+        "role": "assistant",
+        "content": "Tuesday, December 22 works. Could you confirm the order will be delivered and the home assessment done that same day, and give me a time window?"
+      },
+      {
+        "role": "user",
+        "content": "Yes, we can do both the delivery and the home assessment on Tuesday, December 22. I don't have an exact time window in front of me, so I'd have to check the schedule for that. I can have someone call you back with the window, or you can call us back once the fax has come through."
+      },
+      {
+        "role": "assistant",
+        "content": "Thank you. Please have someone call us back with the window, at (773) 555-0123. When exactly will that call happen today?"
+      },
+      {
+        "role": "user",
+        "content": "I don't have an exact callback time in front of me, so I'd have to check with the scheduling team. I'll make sure they know to call (773) 555-0123 with the delivery window for Tuesday, December 22. Before we hang up, I can confirm we'll deliver the wheelchair and complete the home assessment by Tuesday."
+      }
+    ],
+    "max_tokens": 2000,
+    "output_config": {
+      "effort": "low"
+    },
+    "schema": null
+  },
+  "text": "Understood. Could you give me a time by which the scheduling team will call, such as by end of day today or Monday morning?",
+  "parsed": null,
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 859,
+    "out": 38
+  }
+}

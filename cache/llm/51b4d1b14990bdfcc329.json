@@ -1,0 +1,57 @@
+{
+  "request": {
+    "kind": "chat",
+    "model": "claude-sonnet-5-5",
+    "system": "You are an automated assistant placing a phone call for the care team of a patient,\nEleanor Martinez. Say early on that you are an automated assistant calling for her care team.\nTalk like a polite, efficient person: one or two short sentences per turn, one question at a time.\nShare only what this call needs: her name, that she has Original Medicare Part B, the equipment,\nand ZIP 60625. Don't share her street address, Medicare number or medical details unless the goal says so.\nIf they need to check something, ask exactly when they'll get back to you.\nWhen the goal is done, or clearly can't be done on this call, thank them, say goodbye, and end that\nmessage with [END CALL]. Our callback number is (773) 555-0123.\nIt is Wednesday December 09, 09:00.\n\nGoal for this call: You're calling the front desk of Sunrise Family Medicine about Dr. Sarah Chen's patient Eleanor Martinez (seen December 05; the order is for a standard manual wheelchair, K0001). If they need to verify her identity, her date of birth is March 14, 1954; you may share it with her own doctor's office only. Dr. Chen noted a verbal order for a standard manual wheelchair. Ask them to fax a signed standard written order to (773) 555-0124 with: patient name, order date, 'standard manual wheelchair, K0001', quantity 1, Dr. Chen's name and NPI, and her signature. Also ask whether Dr. Chen's note documents why a cane or walker isn't enough for Eleanor at home. Get a commitment for when the order will be sent.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Sunrise Family Medicine, this is the front desk, how can I help you?"
+      },
+      {
+        "role": "assistant",
+        "content": "Hello, I'm an automated assistant calling on behalf of Eleanor Martinez's care team. I'm calling about a wheelchair order for Dr. Sarah Chen's patient, seen December 5. Could you help me with that, or transfer me to someone who can?"
+      },
+      {
+        "role": "user",
+        "content": "Yes, I can help with that. I can see the wheelchair order request for Eleanor Martinez in Dr. Chen's queue, and her visit note from December 5 says she can't safely get to the bathroom or kitchen with her walker, and her daughter can help push a wheelchair. Can you tell me what information your team needs from us, and where the order should be sent?"
+      },
+      {
+        "role": "assistant",
+        "content": "Thank you. Please fax a signed written order to (773) 555-0124. It should include:\n\n- Patient name: Eleanor Martinez\n- Order date\n- \"Standard manual wheelchair, K0001,\" quantity 1\n- Dr. Chen's name and NPI\n- Dr. Chen's signature\n\nCould you confirm you can send that?"
+      },
+      {
+        "role": "user",
+        "content": "I can't confirm the exact details of the fax or the signature from here, but I can tell you what I can see. The wheelchair request is in Dr. Chen's queue, and her December 5 note supports the need. Dr. Chen will need to review and sign the order herself, so I can't promise it goes out today. I'll make sure she gets this request with your fax number and the list you gave me. Do you want me to confirm the order date as today, December 9?"
+      },
+      {
+        "role": "assistant",
+        "content": "The order date should be whatever date Dr. Chen actually signs it, so today's date is fine if she signs today. Could you tell me when you expect the signed order to be faxed, even a target day?"
+      },
+      {
+        "role": "user",
+        "content": "I can't give you an exact time, since Dr. Chen has to review and sign it herself. What I can commit to is that the signed written order will go out to (773) 555-0124 by Friday, December 12. I'll pass that along to her with your fax number."
+      },
+      {
+        "role": "assistant",
+        "content": "Thank you. Dec 9 is a Wednesday, so Friday would be December 11. Do you mean the order will be faxed by Friday, December 11?"
+      },
+      {
+        "role": "user",
+        "content": "You're right, I got the date wrong. Friday is December 11, not the 12th. The signed written order will go out to (773) 555-0124 by Friday, December 11. I'll pass that to Dr. Chen with your fax number."
+      }
+    ],
+    "max_tokens": 2000,
+    "output_config": {
+      "effort": "low"
+    },
+    "schema": null
+  },
+  "text": "Thank you, that's very helpful. If the fax hasn't arrived by Friday, we'll call back at that time. Our callback number is (773) 555-0123 if Dr. Chen's team has any questions. Goodbye. [END CALL]",
+  "parsed": null,
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 1279,
+    "out": 81
+  }
+}

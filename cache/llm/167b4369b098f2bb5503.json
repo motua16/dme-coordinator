@@ -1,0 +1,117 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-sonnet-5-5",
+    "system": "You read a phone call transcript and report only what THEM clearly said.\n\nFacts: for each fact key listed, report it only if THEM clearly answered it. value is true or false.\nevidence must be copied word for word from a single THEM line (a phrase of a few words is fine).\nIf THEM did not clearly answer, leave the fact out. Never use US lines as evidence.\n\nPromises: commitments THEM made to do something later (call back, send a document, deliver).\nfulfilled_by must be one of the promise keys listed. due_phrase is THEM's exact words about when\n(e.g. \"by tomorrow\", \"this afternoon\", \"Tuesday\"); evidence is copied word for word from a THEM line.\nDo not report promises US made.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Fact keys:\n- delivery_scheduled: they gave (true) a specific delivery day, or said they can't yet (false)\n\nPromise keys:\n- delivery_scheduled: call back with a delivery date\n- delivered: deliver the wheelchair (and do the home assessment) by a given day\n\nTranscript:\nTHEM: Prairie State Medical Supply, this is the front desk. How can I help you?\nUS: Hi, I'm an automated assistant calling for Eleanor Martinez's care team. You told us earlier you can supply her standard manual wheelchair (K0001), and we're faxing Dr. Sarah Chen's signed standard written order now. Could you help schedule delivery and the home assessment?\nTHEM: Thanks for calling. I can note the order and the request for Eleanor Martinez's wheelchair and home assessment. I can't give you a delivery date yet, but I'll call back with one by tomorrow. Can you confirm the best callback number for the care team?\nUS: Yes, the best callback number is (773) 555-0123. Could you give us a specific delivery day, or tell me exactly what time tomorrow we can expect your call?\nTHEM: I can't give you a specific delivery day yet, and I don't have an exact time for tomorrow's call. I'll call back at (773) 555-0123 with a delivery date by tomorrow. Is there anything else I can note for the care team?\nUS: Yes, please note that K0001 should be billed with the KX modifier. Also, could you confirm the fax has come through once it arrives?\nTHEM: I can note the KX modifier request for the order. I don't have visibility into the fax machine from here, so I can't confirm it has arrived. I'll check on the order and include that in my callback at (773) 555-0123 by tomorrow.\nUS: Thank you, that's helpful. We'll expect your call at (773) 555-0123 by tomorrow with the delivery date and fax confirmation. Goodbye."
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "ExtractedFact": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "value": {
+              "title": "Value",
+              "type": "boolean"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "value",
+            "evidence"
+          ],
+          "title": "ExtractedFact",
+          "type": "object"
+        },
+        "ExtractedPromise": {
+          "properties": {
+            "what": {
+              "title": "What",
+              "type": "string"
+            },
+            "fulfilled_by": {
+              "title": "Fulfilled By",
+              "type": "string"
+            },
+            "due_phrase": {
+              "title": "Due Phrase",
+              "type": "string"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "what",
+            "fulfilled_by",
+            "due_phrase",
+            "evidence"
+          ],
+          "title": "ExtractedPromise",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/ExtractedFact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "promises": {
+          "items": {
+            "$ref": "#/$defs/ExtractedPromise"
+          },
+          "title": "Promises",
+          "type": "array"
+        }
+      },
+      "required": [
+        "facts",
+        "promises"
+      ],
+      "title": "Extraction",
+      "type": "object"
+    }
+  },
+  "text": "{\"facts\":[{\"key\":\"delivery_scheduled\",\"value\":false,\"evidence\":\"I can't give you a specific delivery day yet\"}],\"promises\":[{\"what\":\"Call back with a delivery date\",\"fulfilled_by\":\"delivery_scheduled\",\"due_phrase\":\"by tomorrow\",\"evidence\":\"I'll call back at (773) 555-0123 with a delivery date by tomorrow.\"}]}",
+  "parsed": {
+    "facts": [
+      {
+        "key": "delivery_scheduled",
+        "value": false,
+        "evidence": "I can't give you a specific delivery day yet"
+      }
+    ],
+    "promises": [
+      {
+        "what": "Call back with a delivery date",
+        "fulfilled_by": "delivery_scheduled",
+        "due_phrase": "by tomorrow",
+        "evidence": "I'll call back at (773) 555-0123 with a delivery date by tomorrow."
+      }
+    ]
+  },
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 1594,
+    "out": 137
+  }
+}

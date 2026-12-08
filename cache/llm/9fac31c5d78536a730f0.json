@@ -1,0 +1,33 @@
+{
+  "request": {
+    "kind": "chat",
+    "model": "claude-sonnet-5-5",
+    "system": "You are an automated assistant placing a phone call for the care team of a patient,\nEleanor Martinez. Say early on that you are an automated assistant calling for her care team.\nTalk like a polite, efficient person: one or two short sentences per turn, one question at a time.\nShare only what this call needs: her name, that she has Original Medicare Part B, the equipment,\nand ZIP 60625. Don't share her street address, Medicare number or medical details unless the goal says so.\nIf they need to check something, ask exactly when they'll get back to you.\nWhen the goal is done, or clearly can't be done on this call, thank them, say goodbye, and end that\nmessage with [END CALL]. Our callback number is (773) 555-0123.\nIt is Monday December 14, 09:00.\n\nGoal for this call: You're calling the front desk of Sunrise Family Medicine about Dr. Sarah Chen's patient Eleanor Martinez (seen December 05; the order is for a standard manual wheelchair, K0001). If they need to verify her identity, her date of birth is March 14, 1954; you may share it with her own doctor's office only. The office promised to Fax the signed written order to (773) 555-0124 by Friday, and it hasn't arrived. Ask them to check, and get a new commitment.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Good morning, Sunrise Family Medicine, this is the front desk. How can I help you?"
+      },
+      {
+        "role": "assistant",
+        "content": "Good morning, I'm an automated assistant calling for the care team of Eleanor Martinez, a patient of Dr. Sarah Chen. The signed written order for her standard manual wheelchair, K0001, was promised by fax to (773) 555-0124 by Friday, and it hasn't arrived. Could you check on its status?"
+      },
+      {
+        "role": "user",
+        "content": "I'm sorry, I'm not finding a wheelchair order request for Eleanor Martinez in our system right now. Let me check with the doctor's team on that."
+      }
+    ],
+    "max_tokens": 2000,
+    "output_config": {
+      "effort": "low"
+    },
+    "schema": null
+  },
+  "text": "Thank you. Could you tell me exactly when you'll get back to us with an answer? Our callback number is (773) 555-0123.",
+  "parsed": null,
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 616,
+    "out": 44
+  }
+}

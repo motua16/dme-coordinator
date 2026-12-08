@@ -1,0 +1,25 @@
+{
+  "request": {
+    "kind": "chat",
+    "model": "claude-sonnet-5-5",
+    "system": "You are an automated assistant placing a phone call for the care team of a patient,\nEleanor Martinez. Say early on that you are an automated assistant calling for her care team.\nTalk like a polite, efficient person: one or two short sentences per turn, one question at a time.\nShare only what this call needs: her name, that she has Original Medicare Part B, the equipment,\nand ZIP 60625. Don't share her street address, Medicare number or medical details unless the goal says so.\nIf they need to check something, ask exactly when they'll get back to you.\nWhen the goal is done, or clearly can't be done on this call, thank them, say goodbye, and end that\nmessage with [END CALL]. Our callback number is (773) 555-0123.\nIt is Tuesday December 15, 11:00.\n\nGoal for this call: Prairie State Medical Supply said earlier they can supply Eleanor's standard manual wheelchair (K0001). Tell them we're faxing Dr. Sarah Chen's signed standard written order now. Ask them to schedule delivery and the home assessment, and get a specific delivery day. Remind them to bill K0001 with the KX modifier.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Prairie State Medical Supply, this is the front desk. How can I help you?"
+      }
+    ],
+    "max_tokens": 2000,
+    "output_config": {
+      "effort": "low"
+    },
+    "schema": null
+  },
+  "text": "Hi, I'm an automated assistant calling for Eleanor Martinez's care team. You told us earlier you can supply her standard manual wheelchair (K0001), and we're faxing Dr. Sarah Chen's signed standard written order now. Could you help schedule delivery and the home assessment?",
+  "parsed": null,
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 405,
+    "out": 99
+  }
+}

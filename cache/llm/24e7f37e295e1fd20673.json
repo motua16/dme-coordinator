@@ -1,0 +1,117 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-sonnet-5-5",
+    "system": "You read a phone call transcript and report only what THEM clearly said.\n\nFacts: for each fact key listed, report it only if THEM clearly answered it. value is true or false.\nevidence must be copied word for word from a single THEM line (a phrase of a few words is fine).\nIf THEM did not clearly answer, leave the fact out. Never use US lines as evidence.\n\nPromises: commitments THEM made to do something later (call back, send a document, deliver).\nfulfilled_by must be one of the promise keys listed. due_phrase is THEM's exact words about when\n(e.g. \"by tomorrow\", \"this afternoon\", \"Tuesday\"); evidence is copied word for word from a THEM line.\nDo not report promises US made.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Fact keys:\n- coverage_criteria_documented: the doctor's note does (true) or does not (false) document why a cane or walker isn't enough at home\n- order_request_received: the office has (true) or cannot find (false) our earlier request for the order\n\nPromise keys:\n- order_received: send (fax) the signed written order, or a corrected one\n\nTranscript:\nTHEM: Good morning, Sunrise Family Medicine, this is the front desk. How can I help you?\nUS: Good morning, I'm an automated assistant calling for the care team of Eleanor Martinez, a patient of Dr. Sarah Chen. The signed written order for her standard manual wheelchair, K0001, was promised by fax to (773) 555-0124 by Friday, and it hasn't arrived. Could you check on its status?\nTHEM: I'm sorry, I'm not finding a wheelchair order request for Eleanor Martinez in our system right now. Let me check with the doctor's team on that.\nUS: Thank you. Could you tell me exactly when you'll get back to us with an answer? Our callback number is (773) 555-0123.\nTHEM: I'll make sure the signed written order is sent to you by the end of today, December 14. I'll also note your callback number, (773) 555-0123, so the team can reach you if anything changes.\nUS: Thank you, that's helpful. To confirm, the signed written order for the K0001 wheelchair will be faxed to (773) 555-0124 by end of day today, December 14. Is that right?\nTHEM: That's right: the signed written order for Eleanor Martinez's K0001 wheelchair will be faxed to (773) 555-0124 by the end of today, December 14. Thank you for calling, and have a good day.\nUS: Thank you for your help. Have a good day, goodbye."
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "ExtractedFact": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "value": {
+              "title": "Value",
+              "type": "boolean"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "value",
+            "evidence"
+          ],
+          "title": "ExtractedFact",
+          "type": "object"
+        },
+        "ExtractedPromise": {
+          "properties": {
+            "what": {
+              "title": "What",
+              "type": "string"
+            },
+            "fulfilled_by": {
+              "title": "Fulfilled By",
+              "type": "string"
+            },
+            "due_phrase": {
+              "title": "Due Phrase",
+              "type": "string"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "what",
+            "fulfilled_by",
+            "due_phrase",
+            "evidence"
+          ],
+          "title": "ExtractedPromise",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/ExtractedFact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "promises": {
+          "items": {
+            "$ref": "#/$defs/ExtractedPromise"
+          },
+          "title": "Promises",
+          "type": "array"
+        }
+      },
+      "required": [
+        "facts",
+        "promises"
+      ],
+      "title": "Extraction",
+      "type": "object"
+    }
+  },
+  "text": "{\"facts\":[{\"key\":\"order_request_received\",\"value\":false,\"evidence\":\"I'm not finding a wheelchair order request for Eleanor Martinez in our system right now\"}],\"promises\":[{\"what\":\"Fax the signed written order for Eleanor Martinez's K0001 wheelchair to (773) 555-0124\",\"fulfilled_by\":\"order_received\",\"due_phrase\":\"by the end of today, December 14\",\"evidence\":\"I'll make sure the signed written order is sent to you by the end of today, December 14.\"}]}",
+  "parsed": {
+    "facts": [
+      {
+        "key": "order_request_received",
+        "value": false,
+        "evidence": "I'm not finding a wheelchair order request for Eleanor Martinez in our system right now"
+      }
+    ],
+    "promises": [
+      {
+        "what": "Fax the signed written order for Eleanor Martinez's K0001 wheelchair to (773) 555-0124",
+        "fulfilled_by": "order_received",
+        "due_phrase": "by the end of today, December 14",
+        "evidence": "I'll make sure the signed written order is sent to you by the end of today, December 14."
+      }
+    ]
+  },
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 1543,
+    "out": 173
+  }
+}

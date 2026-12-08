@@ -1,0 +1,123 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-sonnet-5-5",
+    "system": "You read a phone call transcript and report only what THEM clearly said.\n\nFacts: for each fact key listed, report it only if THEM clearly answered it. value is true or false.\nevidence must be copied word for word from a single THEM line (a phrase of a few words is fine).\nIf THEM did not clearly answer, leave the fact out. Never use US lines as evidence.\n\nPromises: commitments THEM made to do something later (call back, send a document, deliver).\nfulfilled_by must be one of the promise keys listed. due_phrase is THEM's exact words about when\n(e.g. \"by tomorrow\", \"this afternoon\", \"Tuesday\"); evidence is copied word for word from a THEM line.\nDo not report promises US made.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Fact keys:\n- delivery_scheduled: they gave (true) a specific delivery day, or said they can't yet (false)\n\nPromise keys:\n- delivery_scheduled: call back with a delivery date\n- delivered: deliver the wheelchair (and do the home assessment) by a given day\n\nTranscript:\nTHEM: Lincoln Park DME Services, this is the front desk. How can I help you today?\nUS: Hello, I'm an automated assistant calling for Eleanor Martinez's care team. You told us earlier that you can supply her standard manual wheelchair, K0001, and we're faxing Dr. Sarah Chen's signed standard written order now. Could you schedule the delivery and home assessment?\nTHEM: Thanks for calling. I can schedule that for you. The delivery and home assessment day we have open is Tuesday, December 22. I'll note that the signed order from Dr. Chen is coming by fax, so please make sure it arrives before then.\nUS: Tuesday, December 22 works. Could you confirm the order will be delivered and the home assessment done that same day, and give me a time window?\nTHEM: Yes, we can do both the delivery and the home assessment on Tuesday, December 22. I don't have an exact time window in front of me, so I'd have to check the schedule for that. I can have someone call you back with the window, or you can call us back once the fax has come through.\nUS: Thank you. Please have someone call us back with the window, at (773) 555-0123. When exactly will that call happen today?\nTHEM: I don't have an exact callback time in front of me, so I'd have to check with the scheduling team. I'll make sure they know to call (773) 555-0123 with the delivery window for Tuesday, December 22. Before we hang up, I can confirm we'll deliver the wheelchair and complete the home assessment by Tuesday.\nUS: Understood. Could you give me a time by which the scheduling team will call, such as by end of day today or Monday morning?\nTHEM: I don't have a set callback time I can promise, so I'd have to check with scheduling for that. I'll pass along that you need it today or first thing Monday. We'll deliver the wheelchair and complete the home assessment by Tuesday, December 22.\nUS: Thank you, I'll note that. One last thing: please bill the wheelchair as K0001 with the KX modifier. Can you confirm that will be done?\nTHEM: I'd have to check on the billing codes for that, so I can't confirm the K0001 with KX modifier right now. I'll note the request so billing can review it with Dr. Chen's order when it arrives.\nUS: Thank you. To recap: delivery and home assessment are set for Tuesday, December 22, and the fax of Dr. Chen's signed order is on its way. Please have scheduling call (773) 555-0123 with the time window, and have billing confirm K0001 with the KX modifier. Goodbye."
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "ExtractedFact": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "value": {
+              "title": "Value",
+              "type": "boolean"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "value",
+            "evidence"
+          ],
+          "title": "ExtractedFact",
+          "type": "object"
+        },
+        "ExtractedPromise": {
+          "properties": {
+            "what": {
+              "title": "What",
+              "type": "string"
+            },
+            "fulfilled_by": {
+              "title": "Fulfilled By",
+              "type": "string"
+            },
+            "due_phrase": {
+              "title": "Due Phrase",
+              "type": "string"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "what",
+            "fulfilled_by",
+            "due_phrase",
+            "evidence"
+          ],
+          "title": "ExtractedPromise",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/ExtractedFact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "promises": {
+          "items": {
+            "$ref": "#/$defs/ExtractedPromise"
+          },
+          "title": "Promises",
+          "type": "array"
+        }
+      },
+      "required": [
+        "facts",
+        "promises"
+      ],
+      "title": "Extraction",
+      "type": "object"
+    }
+  },
+  "text": "{\"facts\":[{\"key\":\"delivery_scheduled\",\"value\":true,\"evidence\":\"The delivery and home assessment day we have open is Tuesday, December 22.\"}],\"promises\":[{\"what\":\"Have scheduling call (773) 555-0123 with the delivery window for Tuesday, December 22\",\"fulfilled_by\":\"delivery_scheduled\",\"due_phrase\":\"I don't have a set callback time I can promise\",\"evidence\":\"I'll make sure they know to call (773) 555-0123 with the delivery window for Tuesday, December 22.\"},{\"what\":\"Deliver the wheelchair and complete the home assessment by Tuesday, December 22\",\"fulfilled_by\":\"delivered\",\"due_phrase\":\"by Tuesday, December 22\",\"evidence\":\"We'll deliver the wheelchair and complete the home assessment by Tuesday, December 22.\"}]}",
+  "parsed": {
+    "facts": [
+      {
+        "key": "delivery_scheduled",
+        "value": true,
+        "evidence": "The delivery and home assessment day we have open is Tuesday, December 22."
+      }
+    ],
+    "promises": [
+      {
+        "what": "Have scheduling call (773) 555-0123 with the delivery window for Tuesday, December 22",
+        "fulfilled_by": "delivery_scheduled",
+        "due_phrase": "I don't have a set callback time I can promise",
+        "evidence": "I'll make sure they know to call (773) 555-0123 with the delivery window for Tuesday, December 22."
+      },
+      {
+        "what": "Deliver the wheelchair and complete the home assessment by Tuesday, December 22",
+        "fulfilled_by": "delivered",
+        "due_phrase": "by Tuesday, December 22",
+        "evidence": "We'll deliver the wheelchair and complete the home assessment by Tuesday, December 22."
+      }
+    ]
+  },
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 1902,
+    "out": 286
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-sonnet-5-5",
+    "system": "You read a phone call transcript and report only what THEM clearly said.\n\nFacts: for each fact key listed, report it only if THEM clearly answered it. value is true or false.\nevidence must be copied word for word from a single THEM line (a phrase of a few words is fine).\nIf THEM did not clearly answer, leave the fact out. Never use US lines as evidence.\n\nPromises: commitments THEM made to do something later (call back, send a document, deliver).\nfulfilled_by must be one of the promise keys listed. due_phrase is THEM's exact words about when\n(e.g. \"by tomorrow\", \"this afternoon\", \"Tuesday\"); evidence is copied word for word from a THEM line.\nDo not report promises US made.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Fact keys:\n- coverage_criteria_documented: the doctor's note does (true) or does not (false) document why a cane or walker isn't enough at home\n- order_request_received: the office has (true) or cannot find (false) our earlier request for the order\n\nPromise keys:\n- order_received: send (fax) the signed written order, or a corrected one\n\nTranscript:\nTHEM: Sunrise Family Medicine, this is the front desk. How can I help you today?\nUS: Hi, I'm an automated assistant calling for the care team of Eleanor Martinez, a patient of Dr. Sarah Chen. The written order we received for her wheelchair has a problem, so could you help me get it corrected?\nTHEM: Thanks for calling. I can help get that sorted. Can you tell me what the problem is with the order, and the best callback number for your team?\nUS: The order lists a K0003 lightweight wheelchair, but it needs to be for a standard manual wheelchair, HCPCS code K0001. Our callback number is (773) 555-0123.\n\nCould you send a corrected, signed order, and when do you expect it to go out?\nTHEM: Thanks, I've got the callback number as (773) 555-0123 and the change from K0003 to K0001. I'll pass this to Dr. Chen's team now. I can commit that a corrected, signed order will go out to you by tomorrow, Tuesday, December 15.\nUS: Thank you, that's very helpful. A corrected, signed order for a standard manual wheelchair, K0001, by tomorrow, Tuesday, December 15. Have a great day, goodbye."
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "ExtractedFact": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "value": {
+              "title": "Value",
+              "type": "boolean"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "value",
+            "evidence"
+          ],
+          "title": "ExtractedFact",
+          "type": "object"
+        },
+        "ExtractedPromise": {
+          "properties": {
+            "what": {
+              "title": "What",
+              "type": "string"
+            },
+            "fulfilled_by": {
+              "title": "Fulfilled By",
+              "type": "string"
+            },
+            "due_phrase": {
+              "title": "Due Phrase",
+              "type": "string"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "what",
+            "fulfilled_by",
+            "due_phrase",
+            "evidence"
+          ],
+          "title": "ExtractedPromise",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/ExtractedFact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "promises": {
+          "items": {
+            "$ref": "#/$defs/ExtractedPromise"
+          },
+          "title": "Promises",
+          "type": "array"
+        }
+      },
+      "required": [
+        "facts",
+        "promises"
+      ],
+      "title": "Extraction",
+      "type": "object"
+    }
+  },
+  "text": "{\"facts\":[],\"promises\":[{\"what\":\"Send a corrected, signed order for a standard manual wheelchair (K0001)\",\"fulfilled_by\":\"order_received\",\"due_phrase\":\"by tomorrow, Tuesday, December 15\",\"evidence\":\"I can commit that a corrected, signed order will go out to you by tomorrow, Tuesday, December 15.\"}]}",
+  "parsed": {
+    "facts": [],
+    "promises": [
+      {
+        "what": "Send a corrected, signed order for a standard manual wheelchair (K0001)",
+        "fulfilled_by": "order_received",
+        "due_phrase": "by tomorrow, Tuesday, December 15",
+        "evidence": "I can commit that a corrected, signed order will go out to you by tomorrow, Tuesday, December 15."
+      }
+    ]
+  },
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 1479,
+    "out": 126
+  }
+}

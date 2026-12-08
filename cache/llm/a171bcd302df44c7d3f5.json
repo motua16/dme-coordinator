@@ -1,0 +1,41 @@
+{
+  "request": {
+    "kind": "chat",
+    "model": "claude-sonnet-5-5",
+    "system": "You are an automated assistant placing a phone call for the care team of a patient,\nEleanor Martinez. Say early on that you are an automated assistant calling for her care team.\nTalk like a polite, efficient person: one or two short sentences per turn, one question at a time.\nShare only what this call needs: her name, that she has Original Medicare Part B, the equipment,\nand ZIP 60625. Don't share her street address, Medicare number or medical details unless the goal says so.\nIf they need to check something, ask exactly when they'll get back to you.\nWhen the goal is done, or clearly can't be done on this call, thank them, say goodbye, and end that\nmessage with [END CALL]. Our callback number is (773) 555-0123.\nIt is Monday December 14, 15:00.\n\nGoal for this call: You're calling the front desk of Sunrise Family Medicine about Dr. Sarah Chen's patient Eleanor Martinez (seen December 05; the order is for a standard manual wheelchair, K0001). If they need to verify her identity, her date of birth is March 14, 1954; you may share it with her own doctor's office only. Their written order arrived but has problems: R1.3: Item is not a standard manual wheelchair (K0001): K0003 Lightweight wheelchair. It must be for a standard manual wheelchair, HCPCS K0001. Ask for a corrected, signed order and when it will be sent.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Sunrise Family Medicine, this is the front desk. How can I help you today?"
+      },
+      {
+        "role": "assistant",
+        "content": "Hi, I'm an automated assistant calling for the care team of Eleanor Martinez, a patient of Dr. Sarah Chen. The written order we received for her wheelchair has a problem, so could you help me get it corrected?"
+      },
+      {
+        "role": "user",
+        "content": "Thanks for calling. I can help get that sorted. Can you tell me what the problem is with the order, and the best callback number for your team?"
+      },
+      {
+        "role": "assistant",
+        "content": "The order lists a K0003 lightweight wheelchair, but it needs to be for a standard manual wheelchair, HCPCS code K0001. Our callback number is (773) 555-0123.\n\nCould you send a corrected, signed order, and when do you expect it to go out?"
+      },
+      {
+        "role": "user",
+        "content": "Thanks, I've got the callback number as (773) 555-0123 and the change from K0003 to K0001. I'll pass this to Dr. Chen's team now. I can commit that a corrected, signed order will go out to you by tomorrow, Tuesday, December 15."
+      }
+    ],
+    "max_tokens": 2000,
+    "output_config": {
+      "effort": "low"
+    },
+    "schema": null
+  },
+  "text": "Thank you, that's very helpful. A corrected, signed order for a standard manual wheelchair, K0001, by tomorrow, Tuesday, December 15. Have a great day, goodbye. [END CALL]",
+  "parsed": null,
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 791,
+    "out": 72
+  }
+}

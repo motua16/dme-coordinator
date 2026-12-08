@@ -1,0 +1,122 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-sonnet-5-5",
+    "system": "You read a phone call transcript and report only what THEM clearly said.\n\nFacts: for each fact key listed, report it only if THEM clearly answered it. value is true or false.\nevidence must be copied word for word from a single THEM line (a phrase of a few words is fine).\nIf THEM did not clearly answer, leave the fact out. Never use US lines as evidence.\n\nPromises: commitments THEM made to do something later (call back, send a document, deliver).\nfulfilled_by must be one of the promise keys listed. due_phrase is THEM's exact words about when\n(e.g. \"by tomorrow\", \"this afternoon\", \"Tuesday\"); evidence is copied word for word from a THEM line.\nDo not report promises US made.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Fact keys:\n- coverage_criteria_documented: the doctor's note does (true) or does not (false) document why a cane or walker isn't enough at home\n- order_request_received: the office has (true) or cannot find (false) our earlier request for the order\n\nPromise keys:\n- order_received: send (fax) the signed written order, or a corrected one\n\nTranscript:\nTHEM: Sunrise Family Medicine, this is the front desk, how can I help you?\nUS: Hello, I'm an automated assistant calling on behalf of Eleanor Martinez's care team. I'm calling about a wheelchair order for Dr. Sarah Chen's patient, seen December 5. Could you help me with that, or transfer me to someone who can?\nTHEM: Yes, I can help with that. I can see the wheelchair order request for Eleanor Martinez in Dr. Chen's queue, and her visit note from December 5 says she can't safely get to the bathroom or kitchen with her walker, and her daughter can help push a wheelchair. Can you tell me what information your team needs from us, and where the order should be sent?\nUS: Thank you. Please fax a signed written order to (773) 555-0124. It should include:\n\n- Patient name: Eleanor Martinez\n- Order date\n- \"Standard manual wheelchair, K0001,\" quantity 1\n- Dr. Chen's name and NPI\n- Dr. Chen's signature\n\nCould you confirm you can send that?\nTHEM: I can't confirm the exact details of the fax or the signature from here, but I can tell you what I can see. The wheelchair request is in Dr. Chen's queue, and her December 5 note supports the need. Dr. Chen will need to review and sign the order herself, so I can't promise it goes out today. I'll make sure she gets this request with your fax number and the list you gave me. Do you want me to confirm the order date as today, December 9?\nUS: The order date should be whatever date Dr. Chen actually signs it, so today's date is fine if she signs today. Could you tell me when you expect the signed order to be faxed, even a target day?\nTHEM: I can't give you an exact time, since Dr. Chen has to review and sign it herself. What I can commit to is that the signed written order will go out to (773) 555-0124 by Friday, December 12. I'll pass that along to her with your fax number.\nUS: Thank you. Dec 9 is a Wednesday, so Friday would be December 11. Do you mean the order will be faxed by Friday, December 11?\nTHEM: You're right, I got the date wrong. Friday is December 11, not the 12th. The signed written order will go out to (773) 555-0124 by Friday, December 11. I'll pass that to Dr. Chen with your fax number.\nUS: Thank you, that's very helpful. If the fax hasn't arrived by Friday, we'll call back at that time. Our callback number is (773) 555-0123 if Dr. Chen's team has any questions. Goodbye."
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "ExtractedFact": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "value": {
+              "title": "Value",
+              "type": "boolean"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "value",
+            "evidence"
+          ],
+          "title": "ExtractedFact",
+          "type": "object"
+        },
+        "ExtractedPromise": {
+          "properties": {
+            "what": {
+              "title": "What",
+              "type": "string"
+            },
+            "fulfilled_by": {
+              "title": "Fulfilled By",
+              "type": "string"
+            },
+            "due_phrase": {
+              "title": "Due Phrase",
+              "type": "string"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "what",
+            "fulfilled_by",
+            "due_phrase",
+            "evidence"
+          ],
+          "title": "ExtractedPromise",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/ExtractedFact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "promises": {
+          "items": {
+            "$ref": "#/$defs/ExtractedPromise"
+          },
+          "title": "Promises",
+          "type": "array"
+        }
+      },
+      "required": [
+        "facts",
+        "promises"
+      ],
+      "title": "Extraction",
+      "type": "object"
+    }
+  },
+  "text": "{\"facts\":[{\"key\":\"order_request_received\",\"value\":true,\"evidence\":\"I can see the wheelchair order request for Eleanor Martinez in Dr. Chen's queue\"},{\"key\":\"coverage_criteria_documented\",\"value\":true,\"evidence\":\"her visit note from December 5 says she can't safely get to the bathroom or kitchen with her walker\"}],\"promises\":[{\"what\":\"Fax the signed written order to (773) 555-0124\",\"fulfilled_by\":\"order_received\",\"due_phrase\":\"by Friday, December 11\",\"evidence\":\"The signed written order will go out to (773) 555-0124 by Friday, December 11.\"}]}",
+  "parsed": {
+    "facts": [
+      {
+        "key": "order_request_received",
+        "value": true,
+        "evidence": "I can see the wheelchair order request for Eleanor Martinez in Dr. Chen's queue"
+      },
+      {
+        "key": "coverage_criteria_documented",
+        "value": true,
+        "evidence": "her visit note from December 5 says she can't safely get to the bathroom or kitchen with her walker"
+      }
+    ],
+    "promises": [
+      {
+        "what": "Fax the signed written order to (773) 555-0124",
+        "fulfilled_by": "order_received",
+        "due_phrase": "by Friday, December 11",
+        "evidence": "The signed written order will go out to (773) 555-0124 by Friday, December 11."
+      }
+    ]
+  },
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 1924,
+    "out": 215
+  }
+}
