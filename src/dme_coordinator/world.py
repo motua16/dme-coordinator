@@ -33,7 +33,8 @@ class Outcome(BaseModel):
     said: list[Said] = []
     promised: list[Promised] = []
     transcript: str = ""
-    notes: list[str] = []  # e.g. extracted facts rejected by the evidence check
+    notes: list[str] = []  # logged: e.g. extracted facts rejected by the evidence check
+    flags: list[str] = []  # escalated: e.g. a number said to the patient that is not on the fact sheet
 
 
 class Inbound(BaseModel):

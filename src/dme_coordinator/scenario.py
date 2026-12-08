@@ -172,9 +172,9 @@ def eleanor_world() -> ScriptedWorld:
         patient=[
             no_answer(),  # goes quiet at first
             answer(said={"deductible_met": (False, "I haven't been to the doctor much this year.")}),
-            answer(),  # told about Prairie State
+            answer(said={"understands_cost": (True, "Oh, okay, so it's not all at once. I understand.")}),
             no_answer(), no_answer(),  # quiet again
-            answer(),  # told about Lincoln Park
+            answer(said={"understands_cost": (True, "Okay, that makes sense.")}),  # told about Lincoln Park
             answer(said={"delivery_window_confirmed": (True, "Yes, my daughter will be here Tuesday.")}),
             answer(),  # told it was delivered
         ],

@@ -26,8 +26,9 @@ def _clean(text: str) -> str:
 
 
 def converse(llm, caller_system: str, callee_system: str, max_turns: int = 8,
-             caller_model: str = SONNET, callee_model: str = HAIKU) -> Transcript:
-    """The callee picks up first; the caller ends the call by writing END."""
+             caller_model: str = SONNET, callee_model: str = HAIKU, opening: str | None = None) -> Transcript:
+    """The callee picks up first; the caller ends the call by writing END.
+    `opening`, if given, is the caller's first line word for word (an already-checked draft)."""
     t: Transcript = []
 
     def callee_says() -> None:
@@ -37,9 +38,9 @@ def converse(llm, caller_system: str, callee_system: str, max_turns: int = 8,
         t.append(("callee", _clean(llm.chat(model=callee_model, system=callee_system, messages=msgs))))
 
     callee_says()
-    for _ in range(max_turns):
+    for turn in range(max_turns):
         msgs = [{"role": "user" if who == "callee" else "assistant", "content": text} for who, text in t]
-        raw = llm.chat(model=caller_model, system=caller_system, messages=msgs)
+        raw = opening if (turn == 0 and opening) else llm.chat(model=caller_model, system=caller_system, messages=msgs)
         t.append(("caller", _clean(raw)))
         if END in raw:
             break

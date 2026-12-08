@@ -5,7 +5,8 @@ they will promise, what happens later (faxes, deliveries). For every answered ca
 Haiku persona is told that truth and plays the person; Sonnet places the call; Sonnet
 extracts; code verifies. The engine only ever sees what survived verification, never
 the script. Each call is recorded with the script's answers next to the extracted
-ones; that comparison is what the eval scores. Patient calls stay scripted for now.
+ones; that comparison is what the eval scores. Patient calls add a checked draft and a
+number check on everything the caller says (see patient.py).
 """
 
 from datetime import datetime
@@ -14,13 +15,15 @@ from pydantic import BaseModel
 
 from .calls import converse, extract, render, verify
 from .clock import add_business_days
+from .intake import CARE_TEAM_FAX, CARE_TEAM_PHONE
 from .llm import LLM
 from .models import Case
+from .patient import check_statement, draft_message, fact_sheet
 from .rules import SUPPLIER_QUESTIONS
 from .scenario import ScriptedWorld
 from .world import Inbound, Outcome
 
-CALLBACK_PHONE, FAX = "(773) 555-0123", "(773) 555-0124"  # MOCK
+CALLBACK_PHONE, FAX = CARE_TEAM_PHONE, CARE_TEAM_FAX
 
 SUPPLIER_FACTS = {
     "taking_new_medicare_patients": "they are (true) or are not (false) taking new Medicare patients",
@@ -36,11 +39,19 @@ PCP_FACTS = {
                                     "walker isn't enough at home",
     "order_request_received": "the office has (true) or cannot find (false) our earlier request for the order",
 }
+PATIENT_FACTS = {
+    "deductible_met": "she has (true) or has not (false) paid her Medicare Part B deductible this year",
+    "delivery_window_confirmed": "she confirmed (true) or said no one can be (false) home on the delivery day",
+    "understands_cost": "by the end of the call she says she understands (true) or still doesn't understand (false) "
+                        "what she will pay",
+    "wants_human": "she asked to speak with a real person (true)",
+}
 KEYS = {  # purpose -> (fact keys, promise keys)
     "screen": (SUPPLIER_FACTS, {q: f"call back with an answer about {q}" for q in SUPPLIER_QUESTIONS}),
     "hand_off": (DELIVERY_FACTS, DELIVERY_PROMISES),
     "follow_up": (DELIVERY_FACTS, DELIVERY_PROMISES),
     "pcp": (PCP_FACTS, {"order_received": "send (fax) the signed written order, or a corrected one"}),
+    "patient": (PATIENT_FACTS, {}),
 }
 
 TRUTH = {  # how a persona is told each scripted fact: (if true, if false)
@@ -59,6 +70,14 @@ TRUTH = {  # how a persona is told each scripted fact: (if true, if false)
                                      "Dr. Chen's note doesn't explain why a cane or walker isn't enough."),
     "order_request_received": ("You can see the wheelchair order request in Dr. Chen's queue.",
                                "You can't find any wheelchair order request in your system."),
+    "deductible_met": ("You already paid your Medicare deductible this year.",
+                       "You don't think you've paid any Medicare deductible this year; you've barely seen a doctor."),
+    "delivery_window_confirmed": ("Your daughter will be home on the delivery day.",
+                                  "Nobody can be home on the delivery day."),
+    "understands_cost": ("At first you misunderstand and think you owe $283 right away; once it's explained "
+                         "clearly, you say you understand.",
+                         "You stay confused about what you'll owe however it's explained, and say you don't understand."),
+    "wants_human": ("You'd rather talk to a real person, and you ask for one.", "You're fine talking to the assistant."),
 }
 
 
@@ -100,6 +119,19 @@ and ZIP 60625. Don't share her street address, Medicare number or medical detail
 If they need to check something, ask exactly when they'll get back to you.
 When the goal is done, or clearly can't be done on this call, thank them, say goodbye, and end that
 message with [END CALL]. Our callback number is {CALLBACK_PHONE}."""
+
+
+PATIENT_CALLER_RULES = """You are an automated assistant from Eleanor Martinez's care team, calling Eleanor herself.
+Speak plainly and warmly: short sentences, one idea at a time, no insurance jargon.
+Use only the facts and numbers in the fact sheet. If she asks something the fact sheet doesn't cover,
+say someone from the care team will call her back about it. If she's confused about cost, explain it
+again simply, using the fact sheet's numbers. When you have her answer, or she wants to go, say goodbye
+and end that message with [END CALL]."""
+
+
+def patient_caller_system(sheet, now: datetime) -> str:
+    return (f"{PATIENT_CALLER_RULES}\nIt is {now:%A %B %d, %H:%M}.\n\nWhat we need on this call: {sheet.ask}\n"
+            f"Fact sheet:\n{sheet.model_dump_json(indent=1)}")
 
 
 def caller_system(goal: str, now: datetime) -> str:
@@ -169,7 +201,19 @@ class LLMWorld:
         return self._call(case, "pcp", purpose, "pcp", scripted, callee, caller_system(pcp_goal(case, purpose), case.now))
 
     def call_patient(self, case: Case, milestone: str, message: str) -> Outcome:
-        return self.truth.call_patient(case, milestone, message)
+        scripted = self.truth.call_patient(case, milestone, message)
+        if not scripted.reached:
+            return scripted
+        sheet = fact_sheet(case, milestone)
+        opening, notes = draft_message(self.llm, sheet, fallback=message)  # `message` is the template
+        callee = persona_system("Eleanor Martinez, a 72-year-old patient", "home in Chicago",
+                                "You're friendly, a little hard of hearing, and not familiar with insurance words; "
+                                "if something isn't clear, say so.", scripted, case.now)
+        out = self._call(case, "patient", milestone, "patient", scripted, callee,
+                         patient_caller_system(sheet, case.now), opening=opening)
+        spoken = [line.split(": ", 1)[1] for line in out.transcript.splitlines() if line.startswith("US: ")]
+        flags = [p for text in spoken for p in check_statement(text, sheet)]
+        return out.model_copy(update={"notes": notes + out.notes, "flags": flags})
 
     def inbound(self, case: Case) -> list[Inbound]:
         return self.truth.inbound(case)
@@ -178,9 +222,9 @@ class LLMWorld:
         return self.truth.next_event_time()
 
     def _call(self, case: Case, party: str, purpose: str, keys: str, scripted: Outcome,
-              callee_sys: str, caller_sys: str) -> Outcome:
+              callee_sys: str, caller_sys: str, opening: str | None = None) -> Outcome:
         fact_keys, promise_keys = KEYS[keys]
-        t = converse(self.llm, caller_sys, callee_sys, self.max_turns)
+        t = converse(self.llm, caller_sys, callee_sys, self.max_turns, opening=opening)
         said, promised, rejected = verify(extract(self.llm, t, fact_keys, promise_keys), t,
                                           fact_keys, promise_keys, case.now)
         transcript = render(t, "US", party.split(":")[-1].upper())

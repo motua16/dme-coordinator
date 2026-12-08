@@ -109,6 +109,12 @@ def next_actions(case: Case) -> list[Action]:
     if case.fact("pcp", "coverage_criteria_documented") is False:
         return [Action("escalate", "pcp", "PCP office says the chart does not document the coverage criteria",
                        rule="R2")]
+    # The patient asked for a person, or is still confused about cost after it was explained.
+    if case.fact("patient", "wants_human"):
+        return [Action("escalate", "patient", "patient asked to speak with a person", rule="OPS.patient_requested_human")]
+    if case.fact("patient", "understands_cost") is False:
+        return [Action("escalate", "patient", "patient still confused about what she owes after an explanation",
+                       rule="OPS.patient_confused_about_cost")]
 
     # 1. Promises that were just missed.
     for c in case.commitments:
@@ -211,6 +217,8 @@ def _call(case: Case, party: str, purpose: str, out: Outcome) -> str:
              party=party, purpose=purpose, reached=out.reached, source=src, transcript=out.transcript)
     for note in out.notes:
         case.log("rejected", note, party=party, source=src)
+    for flag in out.flags:
+        case.escalate(f"unverified statement to {party}: {flag}", "OPS.unverified_statement", source=src)
     if out.reached:
         case.attempts.pop(f"no_answer:{party}", None)
         _apply(case, party, out, src)

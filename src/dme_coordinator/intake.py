@@ -13,6 +13,7 @@ from pathlib import Path
 from .models import PCP, Case, Patient, Supplier
 
 DIRECTORY = Path(__file__).resolve().parents[2] / "supplier_directory.csv"
+CARE_TEAM_PHONE, CARE_TEAM_FAX = "(773) 555-0123", "(773) 555-0124"  # MOCK
 
 
 def _slug(name: str) -> str:
