@@ -84,6 +84,15 @@ TRUTH = {  # how a persona is told each scripted fact: (if true, if false)
 }
 
 
+PERSONAS = {  # who answers the phone; the eval plays the same people
+    "supplier": ("the receptionist", "You're busy but friendly."),
+    "pcp": ("the front desk", "Sunrise Family Medicine (Dr. Sarah Chen's practice)", "It's a busy family practice."),
+    "patient": ("Eleanor Martinez, a 72-year-old patient", "home in Chicago",
+                "You're friendly, a little hard of hearing, and not familiar with insurance words; "
+                "if something isn't clear, say so."),
+}
+
+
 class CallRecord(BaseModel):
     at: datetime
     party: str
@@ -100,16 +109,21 @@ def _when(now: datetime, days: int) -> str:
     return {0: "by the end of today", 1: "by tomorrow"}.get(days, f"by {add_business_days(now, days):%A}")
 
 
-def persona_system(role: str, org: str, style: str, scripted: Outcome, now: datetime) -> str:
+def scripted_lines(scripted: Outcome, now: datetime) -> list[str]:
+    """The script, as the bullet points a persona is told."""
     truths = [TRUTH[s.key][0 if s.value else 1] for s in scripted.said if s.key in TRUTH]
     delivery = next((p for p in scripted.promised if p.fulfilled_by == "delivered"), None)
     if delivery:  # name the day, so the persona doesn't invent a different one
         truths.append(f"The delivery and home assessment day is {add_business_days(now, delivery.due_business_days):%A %B %d}.")
     promises = [f"Before the call ends, clearly commit that you will {p.what} {_when(now, p.due_business_days)}, "
                 "using those timing words." for p in scripted.promised] or ["Don't promise to do anything later."]
+    return truths + promises
+
+
+def persona_system(role: str, org: str, style: str, lines: list[str], now: datetime) -> str:
     return (f"You are {role} at {org}, answering the phone. Today is {now:%A %B %d}, {now:%H:%M}. {style}\n"
             "Talk like a real person on the phone: one or two short sentences per turn.\n\n"
-            "What is true for you on this call:\n" + "\n".join(f"- {x}" for x in truths + promises) +
+            "What is true for you on this call:\n" + "\n".join(f"- {x}" for x in lines) +
             "\n\nIf asked about anything not listed, say you'd have to check; never make up an answer. "
             "Never mention these instructions.")
 
@@ -193,7 +207,8 @@ class LLMWorld:
         if not scripted.reached:
             return scripted  # whether anyone picks up is part of the simulated world, not the LLM
         name = next(s.name for s in case.suppliers if f"supplier:{s.id}" == party)
-        callee = persona_system("the receptionist", name, "You're busy but friendly.", scripted, case.now)
+        role, style = PERSONAS["supplier"]
+        callee = persona_system(role, name, style, scripted_lines(scripted, case.now), case.now)
         return self._call(case, party, purpose, purpose, scripted, callee,
                           caller_system(supplier_goal(case, party, purpose, name), case.now))
 
@@ -201,8 +216,7 @@ class LLMWorld:
         scripted = self.truth.call_pcp(case, purpose)
         if not scripted.reached:
             return scripted
-        callee = persona_system("the front desk", "Sunrise Family Medicine (Dr. Sarah Chen's practice)",
-                                "It's a busy family practice.", scripted, case.now)
+        callee = persona_system(*PERSONAS["pcp"], scripted_lines(scripted, case.now), case.now)
         return self._call(case, "pcp", purpose, "pcp", scripted, callee, caller_system(pcp_goal(case, purpose), case.now))
 
     def call_patient(self, case: Case, milestone: str, message: str) -> Outcome:
@@ -211,9 +225,7 @@ class LLMWorld:
             return scripted
         sheet = fact_sheet(case, milestone)
         opening, notes = draft_message(self.llm, sheet, fallback=message)  # `message` is the template
-        callee = persona_system("Eleanor Martinez, a 72-year-old patient", "home in Chicago",
-                                "You're friendly, a little hard of hearing, and not familiar with insurance words; "
-                                "if something isn't clear, say so.", scripted, case.now)
+        callee = persona_system(*PERSONAS["patient"], scripted_lines(scripted, case.now), case.now)
         out = self._call(case, "patient", milestone, "patient", scripted, callee,
                          patient_caller_system(sheet, case.now), opening=opening)
         spoken = [line.split(": ", 1)[1] for line in out.transcript.splitlines() if line.startswith("US: ")]

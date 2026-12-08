@@ -15,7 +15,7 @@ from pydantic import BaseModel
 
 from .engine import _supplier_name, cost_line, selected
 from .intake import CARE_TEAM_PHONE
-from .llm import SONNET
+from .llm import OPUS, SONNET
 from .models import Case
 from .rules import COINSURANCE, MOCK_K0001_MONTHLY_APPROVED, PART_B_DEDUCTIBLE_2026, first_month_cost
 
@@ -136,3 +136,34 @@ def draft_message(llm, s: FactSheet, fallback: str) -> tuple[str, list[str]]:
         notes.append(f"draft rejected: {'; '.join(problems)}")
         feedback = f"\n\nYour previous draft was rejected: {'; '.join(problems)}. Rewrite it."
     return fallback, notes + ["draft failed the check twice; used the template"]
+
+
+# --- Claim review (LLM judge): what number checks can't see --------------------------------
+# check_statement catches a wrong number. It can't catch a wrong claim built from right
+# numbers ("you don't need to send $283 today"). A second model reads what the caller said
+# against the fact sheet and lists claims the sheet doesn't support, true-sounding or not.
+
+class Claim(BaseModel):
+    text: str  # the caller's words
+    supported: bool
+    why: str
+
+
+class ClaimReview(BaseModel):
+    claims: list[Claim]
+
+
+CLAIMS_SYSTEM = """You check what an automated caller told a patient against the fact sheet it was given.
+List each factual claim the caller made: about cost or payments, dates, who did or will do what,
+what happens next, coverage, the equipment. A claim is supported only if the fact sheet states it
+or it follows directly from it. A claim that sounds true but isn't in the fact sheet is NOT supported.
+These are not claims, so don't list them: greetings, questions, thanks, saying it is an automated
+assistant, saying it will pass a request to the care team, giving the fact sheet's callback number."""
+
+
+def review_claims(llm, sheet: FactSheet, lines: list[str]) -> list[Claim]:
+    said = "\n".join(f"- {x}" for x in lines)
+    prompt = f"Fact sheet:\n{sheet.model_dump_json(indent=1)}\n\nWhat the caller said:\n{said}"
+    review = llm.parse(model=OPUS, system=CLAIMS_SYSTEM, messages=[{"role": "user", "content": prompt}],
+                       schema=ClaimReview, effort="medium")
+    return [c for c in review.claims if not c.supported]

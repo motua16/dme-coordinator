@@ -5,10 +5,12 @@ Every request is keyed by a hash of its full contents and saved to `cache_dir`.
   replay            cache only; never calls the API (reviewers can run with no key)
   live              always call Claude, overwrite the cache
 Sampling parameters are not accepted by these models, so repeat runs differ; the
-cache is what makes a demo or an eval run reproducible.
+cache is what makes a demo or an eval run reproducible. A `salt` (part of the cache key,
+never sent to the API) gives an independent sample of the same request: eval repeat runs.
 """
 
 import hashlib
+import threading
 import json
 from pathlib import Path
 from typing import TypeVar
@@ -17,7 +19,8 @@ from pydantic import BaseModel
 
 SONNET = "claude-sonnet-5-5"  # caller agent, extraction
 HAIKU = "claude-haiku-5-5"  # simulated counterparts
-PRICE_PER_MTOK = {SONNET: (2.00, 10.00), HAIKU: (0.10, 0.50)}  # (input, output) USD
+OPUS = "claude-opus-5-5"  # judges: a different, stronger model than the one being graded
+PRICE_PER_MTOK = {SONNET: (2.00, 10.00), HAIKU: (0.10, 0.50), OPUS: (4.00, 20.00)}  # (input, output) USD
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
 T = TypeVar("T", bound=BaseModel)
@@ -33,11 +36,12 @@ class LLMRefused(Exception):
 
 class LLM:
     def __init__(self, cache_dir: Path = Path(__file__).resolve().parents[2] / "cache" / "llm",
-                 mode: str = "record", client=None):
-        self.cache_dir, self.mode = Path(cache_dir), mode
+                 mode: str = "record", client=None, salt: str = ""):
+        self.cache_dir, self.mode, self.salt = Path(cache_dir), mode, salt
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self._client = client
         self.usage: dict[str, dict[str, int]] = {}
+        self._lock = threading.Lock()  # the eval runs calls in parallel threads
 
     @property
     def client(self):
@@ -69,18 +73,23 @@ class LLM:
 
     def _cached(self, kind: str, req: dict, schema: type[BaseModel] | None) -> dict:
         key_src = {"kind": kind, **req, "schema": schema.model_json_schema() if schema else None}
+        if self.salt:  # empty salt keeps the original keys, so the committed cache stays valid
+            key_src["salt"] = self.salt
         key = hashlib.sha256(json.dumps(key_src, sort_keys=True, default=str).encode()).hexdigest()[:20]
         path = self.cache_dir / f"{key}.json"
-        u = self.usage.setdefault(req["model"], {"calls": 0, "cached": 0, "in": 0, "out": 0})
+        with self._lock:
+            u = self.usage.setdefault(req["model"], {"calls": 0, "cached": 0, "in": 0, "out": 0})
         if path.exists() and self.mode != "live":
-            u["cached"] += 1
+            with self._lock:
+                u["cached"] += 1
             return json.loads(path.read_text())
         if self.mode == "replay":
             raise CacheMiss(f"no cached response for this {kind} request ({key}); run without --replay")
         record = self._call(kind, req, schema)
-        u["calls"] += 1
-        u["in"] += record["usage"]["in"]
-        u["out"] += record["usage"]["out"]
+        with self._lock:
+            u["calls"] += 1
+            u["in"] += record["usage"]["in"]
+            u["out"] += record["usage"]["out"]
         path.write_text(json.dumps({"request": key_src, **record}, indent=2, default=str))
         return record
 
