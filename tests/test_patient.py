@@ -191,3 +191,9 @@ def test_what_she_pays_when_deductible_not_met(case):
     case.learn("patient", "deductible_met", False, source="call:2")
     text = fact_sheet(case, "supplier_found").what_she_pays
     assert "until" in text.lower() and "$30.00" in text
+
+
+def test_fact_sheet_names_the_equipment():
+    # found by the claim judge: the sheet never said "wheelchair", so the caller said "the equipment"
+    case = eleanor_case(datetime(2026, 12, 9, 10))
+    assert fact_sheet(case, "case_started").equipment == "standard manual wheelchair"

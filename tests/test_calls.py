@@ -176,3 +176,18 @@ def test_refusal_raises_instead_of_returning_text(tmp_path):
     llm = LLM(cache_dir=tmp_path, client=FakeClient(stop="refusal"))
     with pytest.raises(LLMRefused):
         llm.chat("claude-haiku-5-5", "sys", [{"role": "user", "content": "x"}])
+
+
+# --- Found by the eval: a hedge about timing is not a commitment ----------------------------
+
+def test_hedged_timing_is_not_a_dated_promise():
+    from dme_coordinator.calls import Extraction, ExtractedPromise
+    now = datetime(2026, 12, 9, 10)
+    t = [("callee", "I'm not sure when they'll be back, maybe sometime next week?")]
+    ex = Extraction(facts=[], promises=[ExtractedPromise(
+        what="billing calls back", fulfilled_by="accepts_assignment", due_phrase="next week",
+        evidence="maybe sometime next week")])
+    said, promised, rejected = verify(ex, t, {}, {"accepts_assignment": "call back"}, now)
+    assert promised == [] and "vague timing" in rejected[0]
+    assert business_days_until("probably tomorrow", now) is None
+    assert business_days_until("by tomorrow", now) == 1
