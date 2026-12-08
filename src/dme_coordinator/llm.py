@@ -42,6 +42,8 @@ class LLM:
         self._client = client
         self.usage: dict[str, dict[str, int]] = {}
         self._lock = threading.Lock()  # the eval runs calls in parallel threads
+        self._key_locks: dict[str, threading.Lock] = {}  # one in-flight API call per distinct request
+        self._fresh: set[str] = set()  # keys fetched by this process (so live mode fetches each once)
 
     @property
     def client(self):
@@ -79,18 +81,21 @@ class LLM:
         path = self.cache_dir / f"{key}.json"
         with self._lock:
             u = self.usage.setdefault(req["model"], {"calls": 0, "cached": 0, "in": 0, "out": 0})
-        if path.exists() and self.mode != "live":
+            key_lock = self._key_locks.setdefault(key, threading.Lock())
+        with key_lock:  # a second identical request waits for the first, then reads its answer
+            if path.exists() and (self.mode != "live" or key in self._fresh):
+                with self._lock:
+                    u["cached"] += 1
+                return json.loads(path.read_text())
+            if self.mode == "replay":
+                raise CacheMiss(f"no cached response for this {kind} request ({key}); run without --replay")
+            record = self._call(kind, req, schema)
+            path.write_text(json.dumps({"request": key_src, **record}, indent=2, default=str))
             with self._lock:
-                u["cached"] += 1
-            return json.loads(path.read_text())
-        if self.mode == "replay":
-            raise CacheMiss(f"no cached response for this {kind} request ({key}); run without --replay")
-        record = self._call(kind, req, schema)
-        with self._lock:
-            u["calls"] += 1
-            u["in"] += record["usage"]["in"]
-            u["out"] += record["usage"]["out"]
-        path.write_text(json.dumps({"request": key_src, **record}, indent=2, default=str))
+                self._fresh.add(key)
+                u["calls"] += 1
+                u["in"] += record["usage"]["in"]
+                u["out"] += record["usage"]["out"]
         return record
 
     def _call(self, kind: str, req: dict, schema: type[BaseModel] | None) -> dict:
