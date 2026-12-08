@@ -92,6 +92,17 @@ def test_pcp_that_never_sends_the_order_escalates_after_nudges():
     assert len(nudges) == 2
 
 
+def test_pcp_office_that_stops_answering_escalates_instead_of_calling_forever():
+    case = eleanor_case(now=T0)
+    world = ScriptedWorld(suppliers={NORTHSIDE: [answer(said=yes_to_all())]}, pcp=[],  # never picks up
+                          patient=patient_always_answers())
+    run(case, world, until=UNTIL)
+    assert case.status == "needs_human"
+    assert [e.rule for e in case.escalations] == ["OPS.pcp_unreachable"]
+    pcp_calls = [e for e in case.events if e.kind == "call" and e.data.get("party") == "pcp"]
+    assert len(pcp_calls) == 3
+
+
 def test_coverage_not_documented_goes_to_a_human():
     case = eleanor_case(now=T0)
     pcp = [answer(said={"coverage_criteria_documented": False}, promised=[ORDER_PROMISE])]
