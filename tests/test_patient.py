@@ -150,3 +150,42 @@ def test_wrong_number_said_to_patient_escalates():
     bad.outcome = Outcome(reached=True, flags=["amount $99.00 is not on the fact sheet"])
     case = run_with_patient([bad])
     assert [e.rule for e in case.escalations] == ["OPS.unverified_statement"]
+
+
+# --- Found in the live patient run ------------------------------------------------------
+
+from dme_coordinator.engine import next_actions  # noqa: E402
+
+
+def delivered_state(case, received):
+    case.now = datetime(2026, 12, 22, 14, 10)
+    case.learn(LINCOLN, "delivered", True, source="delivery_report:1")
+    case.learn("case", "claim_ok", True, source="rules")
+    for m in ("case_started", "supplier_found", "delivery_scheduled", "delivered"):
+        case.learn("patient", f"told_{m}", True if m == "case_started" else LINCOLN, source="call")
+    if received is not None:
+        case.learn("patient", "received_equipment", received, source="call:9")
+
+
+def test_patient_saying_it_never_arrived_disputes_the_delivery(case):
+    delivered_state(case, received=False)
+    acts = next_actions(case)
+    assert [(a.name, a.rule) for a in acts] == [("escalate", "OPS.delivery_disputed")]
+
+
+def test_case_closes_when_patient_confirms_or_does_not_dispute(case):
+    delivered_state(case, received=True)
+    assert [a.name for a in next_actions(case)] == ["close_case"]
+
+
+def test_what_she_pays_is_right_when_deductible_is_unknown(case):
+    text = fact_sheet(case, "supplier_found").what_she_pays
+    # Must not claim $6/month after the first month unconditionally (live run said exactly that).
+    assert "until" in text.lower() and "$30.00" in text and "$6.00" in text
+    assert check_statement(text, fact_sheet(case, "supplier_found")) == []
+
+
+def test_what_she_pays_when_deductible_not_met(case):
+    case.learn("patient", "deductible_met", False, source="call:2")
+    text = fact_sheet(case, "supplier_found").what_she_pays
+    assert "until" in text.lower() and "$30.00" in text
