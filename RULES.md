@@ -100,6 +100,7 @@ never marked done while a task is open. (Decision made with the user, step 6.)
 |---|---|
 | R2 | The doctor's office says the coverage criteria are not documented |
 | OPS.pcp_unresponsive | The doctor's office missed its promise after the allowed nudges |
+| OPS.pcp_unreachable | The doctor's office did not pick up 3 calls in a row (3 hours apart) |
 | OPS.order_uncorrectable | The written order still fails R1 after the allowed correction requests |
 | OPS.suppliers_exhausted | No supplier in the directory qualifies |
 | OPS.missed_promise | The chosen supplier missed a promise after the allowed follow-up |

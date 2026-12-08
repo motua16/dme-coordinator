@@ -28,7 +28,7 @@ from .world import Inbound, Outcome, World
 # --- Policy knobs: operational choices, not Medicare rules -------------------------
 CALL_MINUTES = 10
 RETRY_AFTER = timedelta(hours=3)
-MAX_NO_ANSWER = 3  # per party, before dropping a supplier / giving up on a patient update
+MAX_NO_ANSWER = 3  # in a row, per party: drop a supplier, escalate the PCP office or a patient update
 MAX_PCP_NUDGES = 2
 MAX_ORDER_CORRECTIONS = 2
 MAX_SUPPLIER_FOLLOW_UPS = 1  # a second missed promise after "yes" drops the supplier
@@ -271,7 +271,9 @@ def _pcp_call(case: Case, world: World, a: Action) -> None:
     out = world.call_pcp(case, a.name)
     _call(case, "pcp", a.name, out)
     if not out.reached:
-        _no_answer(case, "pcp")
+        if _no_answer(case, "pcp") >= MAX_NO_ANSWER:  # without this, a silent office is called forever
+            case.escalate(f"PCP office did not answer {MAX_NO_ANSWER} calls in a row", "OPS.pcp_unreachable",
+                          attempts=MAX_NO_ANSWER)
         return
     _mark_handled(case, a.ref)
     if a.name == "request_order":
