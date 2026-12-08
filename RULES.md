@@ -88,3 +88,21 @@ These are business rules for working the case, not Medicare rules. Their values 
 
 - The supplier must answer yes to: Medicare-enrolled (given by the directory), taking new Medicare patients, K0001 in stock or available within the delivery window, serves 60625, and accepts assignment for all months.
 - A commitment ("I'll deliver Thursday", "we'll sign it today") gets a deadline. If it passes without proof, follow up; after N missed deadlines, move on or escalate.
+- The system never improvises what Eleanor will pay: code writes the cost sentence; the AI may only say it. Every dollar amount, percent, phone number and date the caller says is checked against the fact sheet.
+
+### When the case goes to a person (each escalation cites one of these)
+
+| Rule | Trigger |
+|---|---|
+| R2 | The doctor's office says the coverage criteria are not documented |
+| OPS.pcp_unresponsive | The doctor's office missed its promise after the allowed nudges |
+| OPS.order_uncorrectable | The written order still fails R1 after the allowed correction requests |
+| OPS.suppliers_exhausted | No supplier in the directory qualifies |
+| OPS.missed_promise | The chosen supplier missed a promise after the allowed follow-up |
+| OPS.claim_check | The supplier's claim doesn't match the order or rules (code, modifier) |
+| OPS.patient_unreachable | Eleanor was not reached after the allowed tries |
+| OPS.patient_requested_human | Eleanor asked for, or accepted, a call from a person |
+| OPS.patient_confused_about_cost | Eleanor still didn't understand what she'll pay |
+| OPS.delivery_disputed | The supplier reports delivery, but Eleanor says it hasn't arrived |
+| OPS.unverified_statement | The AI caller said a number or date that isn't on the fact sheet |
+| OPS.stuck / OPS.loop_guard | Nothing left to do but the case isn't done, or too many steps (safety nets) |
