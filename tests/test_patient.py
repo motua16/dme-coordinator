@@ -135,26 +135,35 @@ def run_with_patient(patient_answers):
     return case
 
 
-def test_patient_asking_for_a_person_escalates():
+# Changed (stated reason): by the user's decision these escalations queue a human task and the
+# case keeps going, so the run can produce later escalations too; check the first one and that it didn't stop.
+
+def _first_task(case):
+    first = case.escalations[0]
+    assert first.blocking is False
+    return first.rule
+
+
+def test_patient_asking_for_a_person_queues_a_task():
     case = run_with_patient([answer(said={"wants_human": True})])
-    assert [e.rule for e in case.escalations] == ["OPS.patient_requested_human"]
+    assert _first_task(case) == "OPS.patient_requested_human"
 
 
-def test_patient_still_confused_about_cost_escalates():
+def test_patient_still_confused_about_cost_queues_a_task():
     case = run_with_patient([answer(), answer(said={"understands_cost": False})])
-    assert [e.rule for e in case.escalations] == ["OPS.patient_confused_about_cost"]
+    assert _first_task(case) == "OPS.patient_confused_about_cost"
 
 
-def test_wrong_number_said_to_patient_escalates():
+def test_wrong_number_said_to_patient_queues_a_task():
     bad = answer()
     bad.outcome = Outcome(reached=True, flags=["amount $99.00 is not on the fact sheet"])
     case = run_with_patient([bad])
-    assert [e.rule for e in case.escalations] == ["OPS.unverified_statement"]
+    assert _first_task(case) == "OPS.unverified_statement"
 
 
 # --- Found in the live patient run ------------------------------------------------------
 
-from dme_coordinator.engine import next_actions  # noqa: E402
+from dme_coordinator.engine import execute, next_actions  # noqa: E402
 
 
 def delivered_state(case, received):
@@ -197,3 +206,31 @@ def test_fact_sheet_names_the_equipment():
     # found by the claim judge: the sheet never said "wheelchair", so the caller said "the equipment"
     case = eleanor_case(datetime(2026, 12, 9, 10))
     assert fact_sheet(case, "case_started").equipment == "standard manual wheelchair"
+
+
+
+# --- Decision: patient-side escalations queue a task; coordination continues ----------------
+
+def test_patient_question_is_queued_once_and_work_continues():
+    case = eleanor_case(datetime(2026, 12, 9, 10))
+    case.learn("patient", "wants_human", True, source="call:1")
+    acts = next_actions(case)
+    task = next(a for a in acts if a.name == "escalate")
+    assert task.rule == "OPS.patient_requested_human"
+    assert any(a.name != "escalate" for a in acts)  # the doctor/supplier work is planned in the same step
+    execute(case, None, task)
+    assert case.status == "open"
+    assert "escalate" not in [a.name for a in next_actions(case)]  # one task, not one per step
+
+
+def test_blocking_escalations_still_stop_the_case():
+    case = eleanor_case(datetime(2026, 12, 9, 10))
+    case.escalate("chart lacks coverage criteria", "R2")
+    assert case.status == "needs_human" and case.escalations[0].blocking is True
+
+
+def test_case_is_not_marked_done_while_a_human_task_is_open(case):
+    delivered_state(case, received=True)
+    case.escalate("patient asked for a person", "OPS.patient_requested_human", blocking=False)
+    acts = next_actions(case)
+    assert [(a.name, a.rule) for a in acts] == [("escalate", "OPS.human_tasks_open")]
