@@ -184,9 +184,11 @@ def next_actions(case: Case) -> list[Action]:
     # 6. Done.
     if (current and case.fact(current, "delivered") and case.fact("case", "claim_ok")
             and case.fact("patient", "told_delivered") == current):
-        if case.open_tasks:  # the case isn't done until a person has handled every queued task
-            return [Action("escalate", "case", f"delivered, claim checked, patient informed; waiting for a person "
-                           f"to close {len(case.open_tasks)} queued task(s)", rule="OPS.human_tasks_open")]
+        tasks = [a for a in acts if a.name == "escalate"]  # queued this step; must not be dropped
+        if case.open_tasks or tasks:  # the case isn't done until a person has handled every queued task
+            return tasks + [Action("escalate", "case", "delivered, claim checked, patient informed; waiting for a "
+                                   f"person to close {len(case.open_tasks) + len(tasks)} queued task(s)",
+                                   rule="OPS.human_tasks_open")]
         acts.append(Action("close_case", "case", "delivered, claim matches the order, patient informed"))
     return acts
 

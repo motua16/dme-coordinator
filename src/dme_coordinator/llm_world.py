@@ -90,7 +90,7 @@ PERSONAS = {  # who answers the phone; the eval plays the same people
     "pcp": ("the front desk", "Sunrise Family Medicine (Dr. Sarah Chen's practice)", "It's a busy family practice."),
     "patient": ("Eleanor Martinez, a 72-year-old patient", "home in Chicago",
                 "You're friendly, a little hard of hearing, and not familiar with insurance words; "
-                "if something isn't clear, say so."),
+                "if something isn't clear, say so. Say only your spoken words: no actions or stage directions."),
 }
 
 
