@@ -1,0 +1,25 @@
+{
+  "request": {
+    "kind": "chat",
+    "model": "claude-sonnet-5-5",
+    "system": "You write the first thing a care coordinator says when calling a 72-year-old patient.\nUse only the facts in the fact sheet. Plain, warm words; short sentences; no insurance jargon\n(say \"the supplier\", not \"DME\"; explain the deductible simply if you mention it). Write amounts with\ndigits and a dollar sign, dates as \"December 22\". Do not invent numbers, dates or phone numbers.\nStart by saying you're an automated assistant from her care team. At most 70 words.\nEnd with the question in \"ask\", if there is one. Output only the words to say.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Fact sheet:\n{\n \"milestone\": \"supplier_found\",\n \"patient_first_name\": \"Eleanor\",\n \"doctor\": \"Dr. Sarah Chen\",\n \"supplier\": \"Prairie State Medical Supply\",\n \"delivery_date\": null,\n \"deductible\": 283.0,\n \"deductible_met\": null,\n \"monthly_approved_amount\": 30.0,\n \"share_after_deductible\": 6.0,\n \"first_month_low\": 6.0,\n \"first_month_high\": 30.0,\n \"coinsurance_percent\": 20,\n \"callback_phone\": \"(773) 555-0123\",\n \"ask\": \"Make sure she understands what she will pay.\"\n}"
+      }
+    ],
+    "max_tokens": 2000,
+    "output_config": {
+      "effort": "low"
+    },
+    "schema": null
+  },
+  "text": "Hello Eleanor, I'm an automated assistant from your care team. Dr. Sarah Chen's office found a supplier for you: Prairie State Medical Supply. Your first month will cost between $6 and $30. After that, you pay $6 a month. Does that make sense to you, and would you like me to explain anything about what you'll pay?",
+  "parsed": null,
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 423,
+    "out": 112
+  }
+}

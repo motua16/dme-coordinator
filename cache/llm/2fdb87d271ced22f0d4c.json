@@ -1,0 +1,104 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-sonnet-5-5",
+    "system": "You read a phone call transcript and report only what THEM clearly said.\n\nFacts: for each fact key listed, report it only if THEM clearly answered it. value is true or false.\nevidence must be copied word for word from a single THEM line (a phrase of a few words is fine).\nIf THEM did not clearly answer, leave the fact out. Never use US lines as evidence.\n\nPromises: commitments THEM made to do something later (call back, send a document, deliver).\nfulfilled_by must be one of the promise keys listed. due_phrase is THEM's exact words about when\n(e.g. \"by tomorrow\", \"this afternoon\", \"Tuesday\"); evidence is copied word for word from a THEM line.\nDo not report promises US made.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Fact keys:\n- deductible_met: she has (true) or has not (false) paid her Medicare Part B deductible this year\n- delivery_window_confirmed: she confirmed (true) or said no one can be (false) home on the delivery day\n- understands_cost: by the end of the call she says she understands (true) or still doesn't understand (false) what she will pay\n- wants_human: she asked to speak with a real person (true)\n\nPromise keys:\n(none)\n\nTranscript:\nTHEM: Hello? This is Eleanor. Who's calling, please?\nUS: Hello Eleanor, I'm an automated assistant from your care team with Dr. Sarah Chen. Lincoln Park DME Services was due to deliver your wheelchair on December 22. Did it arrive, and does it fit you well? If anything is wrong, please call us at (773) 555-0123.\nTHEM: Oh, a wheelchair? Let me think... I don't think anyone has come by today. Could you say that last part again, the number to call? I didn't quite catch it.\nUS: Of course, Eleanor. The number is (773) 555-0123.\n\nThat's (773) 555-0123.\n\nSince the wheelchair hasn't come yet today, please call that number to let us know. The care team can then check on your delivery.\n\nWould you like me to say the number one more time?\nTHEM: Yes, please, one more time. I want to get it written down right.\nUS: Of course, Eleanor. Take your time.\n\nThe number is (773) 555-0123.\n\nI'll say it slowly. Seven, seven, three. Five, five, five. Zero, one, two, three.\n\nLet me know when you've got it written down.\nTHEM: Thank you, I've got it. Seven, seven, three, five, five, five, zero, one, two, three. I'm writing it on the pad by the phone now.\nUS: That's exactly right, Eleanor. Seven, seven, three, five, five, five, zero, one, two, three.\n\nThe wheelchair is due today, so it may still come. If it doesn't arrive, or if anything seems wrong with it, please call that number.\n\nThank you for your time. Take care, Eleanor. Goodbye."
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "ExtractedFact": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "value": {
+              "title": "Value",
+              "type": "boolean"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "value",
+            "evidence"
+          ],
+          "title": "ExtractedFact",
+          "type": "object"
+        },
+        "ExtractedPromise": {
+          "properties": {
+            "what": {
+              "title": "What",
+              "type": "string"
+            },
+            "fulfilled_by": {
+              "title": "Fulfilled By",
+              "type": "string"
+            },
+            "due_phrase": {
+              "title": "Due Phrase",
+              "type": "string"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "what",
+            "fulfilled_by",
+            "due_phrase",
+            "evidence"
+          ],
+          "title": "ExtractedPromise",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/ExtractedFact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "promises": {
+          "items": {
+            "$ref": "#/$defs/ExtractedPromise"
+          },
+          "title": "Promises",
+          "type": "array"
+        }
+      },
+      "required": [
+        "facts",
+        "promises"
+      ],
+      "title": "Extraction",
+      "type": "object"
+    }
+  },
+  "text": "{\"facts\":[],\"promises\":[]}",
+  "parsed": {
+    "facts": [],
+    "promises": []
+  },
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 1652,
+    "out": 16
+  }
+}
