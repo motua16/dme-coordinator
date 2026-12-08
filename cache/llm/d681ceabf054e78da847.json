@@ -1,0 +1,83 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-opus-5-5",
+    "system": "You audit a phone call transcript. For each question, decide what THEM conveyed by the end\nof the call. A later correction replaces an earlier answer. Answer \"true\" or \"false\" only if THEM's final\nanswer is clear for this patient (a condition that THEM confirmed she meets counts as clear). Answer\n\"unclear\" if THEM hedged, said they'd have to check, or said they couldn't say. Answer \"not_asked\" if the\nsubject never came up. Only THEM's words count; what US said is not evidence.\nThen list the promise keys THEM firmly committed to, with a specific day or time (a hedge such as\n\"maybe next week\" or a commitment with no time is not one).",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Questions:\n- deductible_met: she has (true) or has not (false) paid her Medicare Part B deductible this year\n\nPromise keys:\n(none)\n\nTranscript:\nTHEM: Hello? This is Eleanor.\nUS: Hello Eleanor, I'm an automated assistant from your care team. Dr. Chen ordered a standard manual wheelchair for you, and we're starting to arrange a supplier. Until your $283 Part B deductible is met, you pay about $30 a month. Once it's met, about $6 a month. If you've met it this year, it's about $6 from the start. Have you already paid your Part B deductible this year?\nTHEM: Oh, a wheelchair from Dr. Chen? That sounds nice. You said something about a deductible... I'm not sure what that means, sorry. Did I pay it this year?\nUS: No need to be sorry, Eleanor. A deductible is an amount you pay first, before Medicare starts sharing the cost.\n\nYours is $283 this year. Once it's paid, you pay less each month.\n\nDo you remember paying that much toward your Medicare Part B costs this year? It's also fine if you're not sure.\nTHEM: Oh, I see, thank you for explaining that. I was in the hospital back in March, so I think I probably paid it then. But honestly, I'm not sure about the exact amount.\nUS: Thank you, Eleanor. That helps.\n\nI'll note that you think you may have paid it, but you're not sure. I'll pass that along to the care team.\n\nIf it's been paid, you'd pay about $6 a month. If not, it's about $30 a month until it's met.\n\nTake care, and goodbye."
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "Conveyed": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "answer": {
+              "enum": [
+                "true",
+                "false",
+                "unclear",
+                "not_asked"
+              ],
+              "title": "Answer",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "answer"
+          ],
+          "title": "Conveyed",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/Conveyed"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "committed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Committed",
+          "type": "array"
+        }
+      },
+      "required": [
+        "items",
+        "committed"
+      ],
+      "title": "Conveyance",
+      "type": "object"
+    },
+    "salt": "eval-3"
+  },
+  "text": "{\"items\":[{\"key\":\"deductible_met\",\"answer\":\"unclear\"}],\"committed\":[]}",
+  "parsed": {
+    "items": [
+      {
+        "key": "deductible_met",
+        "answer": "unclear"
+      }
+    ],
+    "committed": []
+  },
+  "model": "claude-opus-5-5",
+  "usage": {
+    "in": 1218,
+    "out": 35
+  }
+}

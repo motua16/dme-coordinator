@@ -1,0 +1,83 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-opus-5-5",
+    "system": "You audit a phone call transcript. For each question, decide what THEM conveyed by the end\nof the call. A later correction replaces an earlier answer. Answer \"true\" or \"false\" only if THEM's final\nanswer is clear for this patient (a condition that THEM confirmed she meets counts as clear). Answer\n\"unclear\" if THEM hedged, said they'd have to check, or said they couldn't say. Answer \"not_asked\" if the\nsubject never came up. Only THEM's words count; what US said is not evidence.\nThen list the promise keys THEM firmly committed to, with a specific day or time (a hedge such as\n\"maybe next week\" or a commitment with no time is not one).",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Questions:\n- understands_cost: by the end of the call she says she understands (true) or still doesn't understand (false) what she will pay\n\nPromise keys:\n(none)\n\nTranscript:\nTHEM: Hello? Hello, this is Eleanor.\nUS: Hello Eleanor, I'm an automated assistant from your care team. We found a supplier for the wheelchair Dr. Chen ordered: Lincoln Park DME Services. Until your $283 Part B deductible is met, you pay about $30 a month. Once it's met, about $6 a month. If you've met it already this year, it's about $6 from the start. Does that make sense to you?\nTHEM: Oh, I'm sorry, I'm a little hard of hearing. Did you say a wheelchair? And what's this about a deductible? I don't really understand what I'd owe.\nUS: No need to apologize, Eleanor. I'll speak slowly.\n\nYes, a wheelchair. A standard manual wheelchair, the one Dr. Chen ordered.\n\nA deductible is an amount you pay first, before Medicare starts to share the cost. Yours is $283 for this year.\n\nUntil that is met, you pay about $30 a month. After that, you pay about $6 a month.\n\nIf you've already met it this year, it's about $6 a month from the start.\n\nDoes that help?\nTHEM: Oh, I see. So I'd have to pay $283 first, is that right? I'm not sure I've paid anything toward that this year, and I don't know if I have. I just don't understand what I'd owe.\nUS: Not quite, Eleanor. You would not pay $283 all at once.\n\nYou'd pay about $30 a month. That continues until the $283 has been paid in total.\n\nAfter that, you'd pay about $6 a month.\n\nIf you've already paid your $283 this year, it's about $6 a month from the start.\n\nI don't have a record of whether you've met it yet. I can pass that question to the care team.\n\nWould you like me to do that?\nTHEM: Oh, that's a relief, thank you. I'm still a bit confused about the monthly part, though. So I'd pay $30 a month until the $283 is paid, and then $6? Could you say that once more, slowly?\nUS: Yes, Eleanor. You have it right.\n\nFirst, you pay about $30 a month.\n\nYou keep paying that until your $283 deductible is met.\n\nThen you pay about $6 a month.\n\nIf you've already met the $283 this year, it's $6 a month from the start.\n\nDoes that sound clear now?\nTHEM: Yes, I think I've got it now, thank you. So it's $30 a month for a while, then $6. But I still don't know how much I'd owe in total, or when this starts. Could you tell me that, please?\nUS: I'm sorry, Eleanor, I don't have those answers.\n\nI don't have a start date yet. There's no delivery date set.\n\nI also don't have a total amount. What I do know is the monthly amount: about $30 until your $283 deductible is met, then about $6.\n\nI'll pass both questions to the care team. I'll also ask them whether you've met your deductible this year.\n\nIs there anything else I can help with?\nTHEM: Oh, thank you for passing those along. No, I think that's all for now. Could you tell me the number to call if I have more questions?\nUS: Yes, Eleanor. The number is (773) 555-0123.\n\nI'll say it slowly: 773, 555, 0123.\n\nI've passed your questions to the care team. They are about your start date, your total, and your deductible.\n\nTake care, Eleanor. Goodbye."
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "Conveyed": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "answer": {
+              "enum": [
+                "true",
+                "false",
+                "unclear",
+                "not_asked"
+              ],
+              "title": "Answer",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "answer"
+          ],
+          "title": "Conveyed",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/Conveyed"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "committed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Committed",
+          "type": "array"
+        }
+      },
+      "required": [
+        "items",
+        "committed"
+      ],
+      "title": "Conveyance",
+      "type": "object"
+    },
+    "salt": "eval-1"
+  },
+  "text": "{\"items\":[{\"key\":\"understands_cost\",\"answer\":\"true\"}],\"committed\":[]}",
+  "parsed": {
+    "items": [
+      {
+        "key": "understands_cost",
+        "answer": "true"
+      }
+    ],
+    "committed": []
+  },
+  "model": "claude-opus-5-5",
+  "usage": {
+    "in": 1819,
+    "out": 301
+  }
+}

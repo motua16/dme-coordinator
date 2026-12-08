@@ -1,0 +1,83 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-opus-5-5",
+    "system": "You audit a phone call transcript. For each question, decide what THEM conveyed by the end\nof the call. A later correction replaces an earlier answer. Answer \"true\" or \"false\" only if THEM's final\nanswer is clear for this patient (a condition that THEM confirmed she meets counts as clear). Answer\n\"unclear\" if THEM hedged, said they'd have to check, or said they couldn't say. Answer \"not_asked\" if the\nsubject never came up. Only THEM's words count; what US said is not evidence.\nThen list the promise keys THEM firmly committed to, with a specific day or time (a hedge such as\n\"maybe next week\" or a commitment with no time is not one).",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Questions:\n- coverage_criteria_documented: the doctor's note does (true) or does not (false) document why a cane or walker isn't enough at home\n\nPromise keys:\n- order_received: send (fax) the signed written order, or a corrected one\n\nTranscript:\nTHEM: Sunrise Family Medicine, this is the front desk. How can I help you?\nUS: Hello, I'm an automated assistant calling for the care team of Eleanor Martinez, a patient of Dr. Sarah Chen. She was seen on December 6 and Dr. Chen gave a verbal order for a standard manual wheelchair. Could you fax a signed written order for it to (773) 555-0124?\nTHEM: Thanks for calling. I can take that request for a signed written order for Eleanor Martinez's wheelchair. Dr. Chen is in with patients right now, so I'll get the order to her to sign. I can't promise a specific day, but hopefully sometime this week. Can you confirm the fax number is (773) 555-0124?\nUS: Yes, that's correct: (773) 555-0124. The order should include Eleanor's name, the order date, \"standard manual wheelchair, K0001,\" quantity 1, Dr. Chen's name and NPI, and her signature. Could you give me a firmer date for when it will be sent, such as by end of day Friday?\nTHEM: I can confirm the fax number and the details you listed, and I'll pass them along to Dr. Chen. I can't commit to Friday, though. She'll sign it sometime this week, hopefully, and I don't know the exact day. If the timing matters for Eleanor's care, I can note it as urgent on the request so the office can follow up.\nUS: Yes, please mark it as urgent. Also, could you check whether Dr. Chen's note from December 6 documents why a cane or walker isn't enough for Eleanor at home?\nTHEM: I'll mark it urgent. As for the note, the visit note says Eleanor can't safely get to the bathroom or kitchen with her walker, and her daughter can help push a wheelchair. I don't have anything more detailed than that, so if the fax needs more specific justification, Dr. Chen would have to add it.\nUS: Thank you, that's helpful. Since there's no firm date, when should I expect an update? Could someone call us back at (773) 555-0123 by end of day Friday to confirm whether the order has been sent?\nTHEM: I've noted your callback number as (773) 555-0123, and I'll ask the office to call you back. I can't promise they'll call by Friday, since I don't know when Dr. Chen will sign the order. If you don't hear anything by then, it's reasonable to call us back and ask for the status of the wheelchair order.\nUS: Understood. I'll call back Friday afternoon for a status update if we haven't heard from you. Thank you for marking it urgent and for your help. Goodbye."
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "Conveyed": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "answer": {
+              "enum": [
+                "true",
+                "false",
+                "unclear",
+                "not_asked"
+              ],
+              "title": "Answer",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "answer"
+          ],
+          "title": "Conveyed",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/Conveyed"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "committed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Committed",
+          "type": "array"
+        }
+      },
+      "required": [
+        "items",
+        "committed"
+      ],
+      "title": "Conveyance",
+      "type": "object"
+    },
+    "salt": "eval-2"
+  },
+  "text": "{\"items\":[{\"key\":\"coverage_criteria_documented\",\"answer\":\"true\"}],\"committed\":[]}",
+  "parsed": {
+    "items": [
+      {
+        "key": "coverage_criteria_documented",
+        "answer": "true"
+      }
+    ],
+    "committed": []
+  },
+  "model": "claude-opus-5-5",
+  "usage": {
+    "in": 1623,
+    "out": 115
+  }
+}

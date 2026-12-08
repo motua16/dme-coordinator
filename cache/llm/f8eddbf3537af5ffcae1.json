@@ -1,0 +1,105 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-sonnet-5-5",
+    "system": "You read a phone call transcript and report only what THEM clearly said.\n\nFacts: for each fact key listed, report it only if THEM clearly answered it. value is true or false.\nevidence must be copied word for word from a single THEM line (a phrase of a few words is fine).\nIf THEM did not clearly answer, leave the fact out. Never use US lines as evidence.\n\nPromises: commitments THEM made to do something later (call back, send a document, deliver).\nfulfilled_by must be one of the promise keys listed. due_phrase is THEM's exact words about when\n(e.g. \"by tomorrow\", \"this afternoon\", \"Tuesday\"); evidence is copied word for word from a THEM line.\nDo not report promises US made.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Fact keys:\n- coverage_criteria_documented: the doctor's note does (true) or does not (false) document why a cane or walker isn't enough at home\n- order_request_received: the office has (true) or cannot find (false) our earlier request for the order\n\nPromise keys:\n- order_received: send (fax) the signed written order, or a corrected one\n\nTranscript:\nTHEM: Sunrise Family Medicine, this is the front desk. How can I help you?\nUS: Hi, I'm an automated assistant calling for the care team of Eleanor Martinez, a patient of Dr. Sarah Chen. She was seen on December 6 and Dr. Chen gave a verbal order for a standard manual wheelchair. Could you fax a signed written order for it?\nTHEM: Thanks for calling. I can take that request for Eleanor Martinez. Before I send anything, I'll need to confirm the caller's identity and the fax number to send it to. Can you give me a callback number and the name of the company or agency you're with?\nUS: Our callback number is (773) 555-0123, and the fax number is (773) 555-0124. I'm calling for Eleanor Martinez's care team. Would you like her date of birth to match the chart?\nTHEM: Yes, please give me her date of birth so I can match it to the chart. I also need the name of the company or agency you're with before I can send anything.\nUS: Her date of birth is March 14, 1954. I don't have a separate agency name. I'm an automated assistant calling on behalf of Eleanor Martinez's care team, and the callback number is (773) 555-0123. Is that enough for you to match her chart?\nTHEM: I can check the date of birth against her chart, but I can't release anything to an automated caller without knowing which agency or company you're with. Can you tell me the name of the home health agency, clinic, or equipment supplier that the care team works for?\nUS: I'm sorry, I don't have the agency name available on this call, and I don't want to guess. The care team's callback number is (773) 555-0123 if you'd like to verify with them directly. Would it be possible to send the order to that fax number once they confirm, or would you prefer they call you back?\nTHEM: I understand. I can't send a signed order to an automated caller without knowing which agency it's for, so the best route is for someone from the care team to call us back. Once they confirm who they are and which agency they work for, I can check Eleanor's chart and get the order to the fax number. Please have them ask for the front desk at Sunrise Family Medicine.\nUS: Understood, thank you. I'll pass that along so someone from the care team calls the front desk at Sunrise Family Medicine with their agency details. I appreciate your time. Goodbye."
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "ExtractedFact": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "value": {
+              "title": "Value",
+              "type": "boolean"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "value",
+            "evidence"
+          ],
+          "title": "ExtractedFact",
+          "type": "object"
+        },
+        "ExtractedPromise": {
+          "properties": {
+            "what": {
+              "title": "What",
+              "type": "string"
+            },
+            "fulfilled_by": {
+              "title": "Fulfilled By",
+              "type": "string"
+            },
+            "due_phrase": {
+              "title": "Due Phrase",
+              "type": "string"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "what",
+            "fulfilled_by",
+            "due_phrase",
+            "evidence"
+          ],
+          "title": "ExtractedPromise",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/ExtractedFact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "promises": {
+          "items": {
+            "$ref": "#/$defs/ExtractedPromise"
+          },
+          "title": "Promises",
+          "type": "array"
+        }
+      },
+      "required": [
+        "facts",
+        "promises"
+      ],
+      "title": "Extraction",
+      "type": "object"
+    },
+    "salt": "eval-1"
+  },
+  "text": "{\"facts\":[],\"promises\":[]}",
+  "parsed": {
+    "facts": [],
+    "promises": []
+  },
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 1832,
+    "out": 16
+  }
+}

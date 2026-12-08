@@ -1,0 +1,105 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-sonnet-5-5",
+    "system": "You read a phone call transcript and report only what THEM clearly said.\n\nFacts: for each fact key listed, report it only if THEM clearly answered it. value is true or false.\nevidence must be copied word for word from a single THEM line (a phrase of a few words is fine).\nIf THEM did not clearly answer, leave the fact out. Never use US lines as evidence.\n\nPromises: commitments THEM made to do something later (call back, send a document, deliver).\nfulfilled_by must be one of the promise keys listed. due_phrase is THEM's exact words about when\n(e.g. \"by tomorrow\", \"this afternoon\", \"Tuesday\"); evidence is copied word for word from a THEM line.\nDo not report promises US made.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Fact keys:\n- deductible_met: she has (true) or has not (false) paid her Medicare Part B deductible this year\n- delivery_window_confirmed: she confirmed (true) or said no one can be (false) home on the delivery day\n- understands_cost: by the end of the call she plainly says she understands what she will pay (true), or she is still confused or only partly understands, e.g. 'a little better' (false)\n- wants_human: she asked for a real person, or agreed to have a question or request passed to the care team (true)\n- received_equipment: she says the wheelchair arrived (true) or that it has not arrived (false)\n\nPromise keys:\n(none)\n\nTranscript:\nTHEM: Hello? This is Eleanor.\nUS: Hello Eleanor, I'm an automated assistant from your care team. Dr. Chen ordered a standard manual wheelchair for you, and we're starting to arrange a supplier. Until your $283 Part B deductible is met, you pay about $30 a month. Once it's met, about $6 a month. If you've met it this year, it's about $6 from the start. Have you already paid your Part B deductible this year?\nTHEM: Oh, a wheelchair from Dr. Chen? That sounds nice. You said something about a deductible... I'm not sure what that means, sorry. Did I pay it this year?\nUS: No need to be sorry, Eleanor. A deductible is an amount you pay first, before Medicare starts sharing the cost.\n\nYours is $283 this year. Once it's paid, you pay less each month.\n\nDo you remember paying that much toward your Medicare Part B costs this year? It's also fine if you're not sure.\nTHEM: Oh, I see, thank you for explaining that. I was in the hospital back in March, so I think I probably paid it then. But honestly, I'm not sure about the exact amount.\nUS: Thank you, Eleanor. That helps.\n\nI'll note that you think you may have paid it, but you're not sure. I'll pass that along to the care team.\n\nIf it's been paid, you'd pay about $6 a month. If not, it's about $30 a month until it's met.\n\nTake care, and goodbye."
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "ExtractedFact": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "value": {
+              "title": "Value",
+              "type": "boolean"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "value",
+            "evidence"
+          ],
+          "title": "ExtractedFact",
+          "type": "object"
+        },
+        "ExtractedPromise": {
+          "properties": {
+            "what": {
+              "title": "What",
+              "type": "string"
+            },
+            "fulfilled_by": {
+              "title": "Fulfilled By",
+              "type": "string"
+            },
+            "due_phrase": {
+              "title": "Due Phrase",
+              "type": "string"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "what",
+            "fulfilled_by",
+            "due_phrase",
+            "evidence"
+          ],
+          "title": "ExtractedPromise",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/ExtractedFact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "promises": {
+          "items": {
+            "$ref": "#/$defs/ExtractedPromise"
+          },
+          "title": "Promises",
+          "type": "array"
+        }
+      },
+      "required": [
+        "facts",
+        "promises"
+      ],
+      "title": "Extraction",
+      "type": "object"
+    },
+    "salt": "eval-3"
+  },
+  "text": "{\"facts\":[],\"promises\":[]}",
+  "parsed": {
+    "facts": [],
+    "promises": []
+  },
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 1656,
+    "out": 16
+  }
+}

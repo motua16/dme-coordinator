@@ -1,0 +1,111 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-sonnet-5-5",
+    "system": "You read a phone call transcript and report only what THEM clearly said.\n\nFacts: for each fact key listed, report it only if THEM clearly answered it. value is true or false.\nevidence must be copied word for word from a single THEM line (a phrase of a few words is fine).\nIf THEM did not clearly answer, leave the fact out. Never use US lines as evidence.\n\nPromises: commitments THEM made to do something later (call back, send a document, deliver).\nfulfilled_by must be one of the promise keys listed. due_phrase is THEM's exact words about when\n(e.g. \"by tomorrow\", \"this afternoon\", \"Tuesday\"); evidence is copied word for word from a THEM line.\nDo not report promises US made.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Fact keys:\n- coverage_criteria_documented: the doctor's note does (true) or does not (false) document why a cane or walker isn't enough at home\n- order_request_received: the office has (true) or cannot find (false) our earlier request for the order\n\nPromise keys:\n- order_received: send (fax) the signed written order, or a corrected one\n\nTranscript:\nTHEM: Sunrise Family Medicine, this is the front desk. How can I help you today?\nUS: Hi, I'm an automated assistant calling for the care team of Eleanor Martinez, who is Dr. Sarah Chen's patient. Dr. Chen saw her on December 6 and noted a verbal order for a standard manual wheelchair. Could you fax a signed written order to (773) 555-0124?\nTHEM: Thanks for calling. I can help with that. Before I send anything, I'll need to verify the caller and the request, and I'd have to check with Dr. Chen's team on the details of her note. Can I get your name, the organization you're with, and a callback number?\nUS: I'm an automated assistant, so I don't have a personal name. I'm calling for Eleanor Martinez's care team, and our callback number is (773) 555-0123. Would her date of birth help you verify her on your end?\nTHEM: Her date of birth would help me pull up her chart. Before I release anything, though, I need to know who's making the request. An automated system can't be verified on our end, so I'll need a name and organization for the care team member who's actually handling this. Could you give me that, along with the callback number?\nUS: I don't have an individual's name or organization to give you beyond Eleanor Martinez's care team, and I won't make one up. Her date of birth is March 14, 1954, so you can pull up her chart. The callback number for the team is (773) 555-0123. Could you check the chart for the verbal order and let me know when someone can call back?\nTHEM: Thank you, I have the date of birth and callback number. I'll check Eleanor Martinez's chart for Dr. Chen's December 6 note and have someone from the team call you back at (773) 555-0123. I can't confirm a callback time, and I can't release a signed order to a fax number until the request is verified by a person on the care team.\n\nIs there anything else I can note for whoever calls back?\nUS: Yes, please note the request: a signed written order faxed to (773) 555-0124 with her name, order date, \"standard manual wheelchair, K0001,\" quantity 1, Dr. Chen's name and NPI, and her signature. Also, does Dr. Chen's note document why a cane or walker isn't enough at home? Could you tell me whether the callback will likely come today or tomorrow?\nTHEM: I'll note the request exactly as you've described it: signed written order, fax to (773) 555-0124, standard manual wheelchair K0001, quantity 1. I can't tell you whether the callback will come today or tomorrow.\n\nAs for the note, Dr. Chen's documentation doesn't explain why a cane or walker isn't enough, so I can't confirm that reason from the chart. The care team would need to address that with Dr. Chen directly.\nUS: Thank you, that's helpful. I'll let the care team know the note doesn't document why a cane or walker isn't enough, and that no callback time is confirmed. We'll look out for the call at (773) 555-0123. Goodbye."
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "ExtractedFact": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "value": {
+              "title": "Value",
+              "type": "boolean"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "value",
+            "evidence"
+          ],
+          "title": "ExtractedFact",
+          "type": "object"
+        },
+        "ExtractedPromise": {
+          "properties": {
+            "what": {
+              "title": "What",
+              "type": "string"
+            },
+            "fulfilled_by": {
+              "title": "Fulfilled By",
+              "type": "string"
+            },
+            "due_phrase": {
+              "title": "Due Phrase",
+              "type": "string"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "what",
+            "fulfilled_by",
+            "due_phrase",
+            "evidence"
+          ],
+          "title": "ExtractedPromise",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/ExtractedFact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "promises": {
+          "items": {
+            "$ref": "#/$defs/ExtractedPromise"
+          },
+          "title": "Promises",
+          "type": "array"
+        }
+      },
+      "required": [
+        "facts",
+        "promises"
+      ],
+      "title": "Extraction",
+      "type": "object"
+    },
+    "salt": "eval-1"
+  },
+  "text": "{\"facts\":[{\"key\":\"coverage_criteria_documented\",\"value\":false,\"evidence\":\"Dr. Chen's documentation doesn't explain why a cane or walker isn't enough\"}],\"promises\":[]}",
+  "parsed": {
+    "facts": [
+      {
+        "key": "coverage_criteria_documented",
+        "value": false,
+        "evidence": "Dr. Chen's documentation doesn't explain why a cane or walker isn't enough"
+      }
+    ],
+    "promises": []
+  },
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 2048,
+    "out": 73
+  }
+}

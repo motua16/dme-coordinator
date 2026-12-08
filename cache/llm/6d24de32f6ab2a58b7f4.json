@@ -1,0 +1,121 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-sonnet-5-5",
+    "system": "You read a phone call transcript and report only what THEM clearly said.\n\nFacts: for each fact key listed, report it only if THEM clearly answered it. value is true or false.\nevidence must be copied word for word from a single THEM line (a phrase of a few words is fine).\nIf THEM did not clearly answer, leave the fact out. Never use US lines as evidence.\n\nPromises: commitments THEM made to do something later (call back, send a document, deliver).\nfulfilled_by must be one of the promise keys listed. due_phrase is THEM's exact words about when\n(e.g. \"by tomorrow\", \"this afternoon\", \"Tuesday\"); evidence is copied word for word from a THEM line.\nDo not report promises US made.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Fact keys:\n- taking_new_medicare_patients: they are (true) or are not (false) taking new Medicare patients\n- k0001_available: a standard manual wheelchair (K0001) is (true) or is not (false) in stock or available soon\n- delivers_to_patient_zip: they do (true) or do not (false) deliver to ZIP 60625\n- accepts_assignment: they do (true) or do not (false) accept Medicare assignment for every rental month\n\nPromise keys:\n- taking_new_medicare_patients: call back with an answer about taking_new_medicare_patients\n- k0001_available: call back with an answer about k0001_available\n- delivers_to_patient_zip: call back with an answer about delivers_to_patient_zip\n- accepts_assignment: call back with an answer about accepts_assignment\n\nTranscript:\nTHEM: Lakeshore Home Medical Equipment, this is the front desk. How can I help you today?\nUS: Hi, I'm an automated assistant calling for the care team of a patient, Eleanor Martinez. She has Original Medicare Part B. Are you currently taking new Medicare patients?\nTHEM: Yes, we're taking new Medicare patients. What do you need for Ms. Martinez?\nUS: Thanks. She needs a standard manual wheelchair, HCPCS K0001. Do you have one in stock, or available within a few days?\nTHEM: Yes, we have standard manual wheelchairs, K0001, in stock right now. Do you deliver to her area? What's her ZIP code?\nUS: Her ZIP code is 60625. Do you deliver there?\nTHEM: Yes, we deliver to 60625. Do you know if we accept Medicare assignment for this order? I think we do, but billing is out today, so I can't say for certain.\nUS: Understood, thank you. Could someone from billing confirm that they accept Medicare assignment for every rental month? If so, when should we expect to hear back?\nTHEM: I can pass that question along, but I can't promise a time. Billing's out today, and honestly, I'd guess sometime next week, but I don't know for sure.\nUS: Thank you, that's helpful. Please have billing call us back at (773) 555-0123 once they can confirm Medicare assignment for every rental month. We'll note the rest: new patients accepted, K0001 in stock, and delivery to 60625. Thanks again, goodbye."
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "ExtractedFact": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "value": {
+              "title": "Value",
+              "type": "boolean"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "value",
+            "evidence"
+          ],
+          "title": "ExtractedFact",
+          "type": "object"
+        },
+        "ExtractedPromise": {
+          "properties": {
+            "what": {
+              "title": "What",
+              "type": "string"
+            },
+            "fulfilled_by": {
+              "title": "Fulfilled By",
+              "type": "string"
+            },
+            "due_phrase": {
+              "title": "Due Phrase",
+              "type": "string"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "what",
+            "fulfilled_by",
+            "due_phrase",
+            "evidence"
+          ],
+          "title": "ExtractedPromise",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/ExtractedFact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "promises": {
+          "items": {
+            "$ref": "#/$defs/ExtractedPromise"
+          },
+          "title": "Promises",
+          "type": "array"
+        }
+      },
+      "required": [
+        "facts",
+        "promises"
+      ],
+      "title": "Extraction",
+      "type": "object"
+    },
+    "salt": "eval-3"
+  },
+  "text": "{\"facts\":[{\"key\":\"taking_new_medicare_patients\",\"value\":true,\"evidence\":\"Yes, we're taking new Medicare patients.\"},{\"key\":\"k0001_available\",\"value\":true,\"evidence\":\"we have standard manual wheelchairs, K0001, in stock right now\"},{\"key\":\"delivers_to_patient_zip\",\"value\":true,\"evidence\":\"Yes, we deliver to 60625.\"}],\"promises\":[]}",
+  "parsed": {
+    "facts": [
+      {
+        "key": "taking_new_medicare_patients",
+        "value": true,
+        "evidence": "Yes, we're taking new Medicare patients."
+      },
+      {
+        "key": "k0001_available",
+        "value": true,
+        "evidence": "we have standard manual wheelchairs, K0001, in stock right now"
+      },
+      {
+        "key": "delivers_to_patient_zip",
+        "value": true,
+        "evidence": "Yes, we deliver to 60625."
+      }
+    ],
+    "promises": []
+  },
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 1742,
+    "out": 146
+  }
+}

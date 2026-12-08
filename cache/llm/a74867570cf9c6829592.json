@@ -1,0 +1,42 @@
+{
+  "request": {
+    "kind": "chat",
+    "model": "claude-sonnet-5-5",
+    "system": "You are an automated assistant placing a phone call for the care team of a patient,\nEleanor Martinez. Say early on that you are an automated assistant calling for her care team.\nTalk like a polite, efficient person: one or two short sentences per turn, one question at a time.\nShare only what this call needs: her name, that she has Original Medicare Part B, the equipment,\nand ZIP 60625. Don't share her street address, Medicare number or medical details unless the goal says so.\nIf they need to check something, ask exactly when they'll get back to you.\nWhen the goal is done, or clearly can't be done on this call, thank them, say goodbye, and end that\nmessage with [END CALL]. Our callback number is (773) 555-0123.\nIt is Wednesday December 09, 10:00.\n\nGoal for this call: You're calling the front desk of Sunrise Family Medicine about Dr. Sarah Chen's patient Eleanor Martinez (seen December 06; the order is for a standard manual wheelchair, K0001). If they need to verify her identity, her date of birth is March 14, 1954; you may share it with her own doctor's office only. Dr. Chen noted a verbal order for a standard manual wheelchair. Ask them to fax a signed standard written order to (773) 555-0124 with: patient name, order date, 'standard manual wheelchair, K0001', quantity 1, Dr. Chen's name and NPI, and her signature. Also ask whether Dr. Chen's note documents why a cane or walker isn't enough for Eleanor at home. Get a commitment for when the order will be sent.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Sunrise Family Medicine, this is the front desk. How can I help you?"
+      },
+      {
+        "role": "assistant",
+        "content": "Hi, I'm an automated assistant calling for the care team of Eleanor Martinez, a patient of Dr. Sarah Chen. She was seen on December 6 and Dr. Chen gave a verbal order for a standard manual wheelchair. Could you fax a signed written order for it?"
+      },
+      {
+        "role": "user",
+        "content": "I can look into that for you. Dr. Chen's visit note from December 6 is in the chart, so I can see the wheelchair recommendation. I'll get the written order over to her to sign. She signs these sometime this week, hopefully, but I can't promise a specific day. Can you give me a fax number for the care team?"
+      },
+      {
+        "role": "assistant",
+        "content": "Yes, the fax number is (773) 555-0124. The order should include Eleanor's name, the order date, \"standard manual wheelchair, K0001,\" quantity 1, Dr. Chen's name and NPI, and her signature. Could you also check whether her note documents why a cane or walker isn't enough for Eleanor at home?"
+      },
+      {
+        "role": "user",
+        "content": "I have the fax number and the order details. I'll pass those along to Dr. Chen with the written order. For the second question, the visit note says Eleanor can't safely get to the bathroom or kitchen with her walker, and her daughter can help push a wheelchair. I can't speak to anything beyond that. I'll get the order to Dr. Chen, and she'll sign it sometime this week, hopefully."
+      }
+    ],
+    "max_tokens": 2000,
+    "output_config": {
+      "effort": "low"
+    },
+    "schema": null,
+    "salt": "eval-1"
+  },
+  "text": "Thank you, that's helpful. Since \"sometime this week\" is a bit open, could you tell me the latest day you expect the signed order to be faxed? Even a target like Friday would help.",
+  "parsed": null,
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 987,
+    "out": 61
+  }
+}

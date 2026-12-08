@@ -1,0 +1,50 @@
+{
+  "request": {
+    "kind": "chat",
+    "model": "claude-sonnet-5-5",
+    "system": "You are an automated assistant placing a phone call for the care team of a patient,\nEleanor Martinez. Say early on that you are an automated assistant calling for her care team.\nTalk like a polite, efficient person: one or two short sentences per turn, one question at a time.\nShare only what this call needs: her name, that she has Original Medicare Part B, the equipment,\nand ZIP 60625. Don't share her street address, Medicare number or medical details unless the goal says so.\nIf they need to check something, ask exactly when they'll get back to you.\nWhen the goal is done, or clearly can't be done on this call, thank them, say goodbye, and end that\nmessage with [END CALL]. Our callback number is (773) 555-0123.\nIt is Wednesday December 09, 10:00.\n\nGoal for this call: You're calling the front desk of Sunrise Family Medicine about Dr. Sarah Chen's patient Eleanor Martinez (seen December 06; the order is for a standard manual wheelchair, K0001). If they need to verify her identity, her date of birth is March 14, 1954; you may share it with her own doctor's office only. Dr. Chen noted a verbal order for a standard manual wheelchair. Ask them to fax a signed standard written order to (773) 555-0124 with: patient name, order date, 'standard manual wheelchair, K0001', quantity 1, Dr. Chen's name and NPI, and her signature. Also ask whether Dr. Chen's note documents why a cane or walker isn't enough for Eleanor at home. Get a commitment for when the order will be sent.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Sunrise Family Medicine, this is the front desk. How can I help you?"
+      },
+      {
+        "role": "assistant",
+        "content": "Hello, I'm an automated assistant calling for the care team of Eleanor Martinez, a patient of Dr. Sarah Chen. She was seen on December 6 and Dr. Chen gave a verbal order for a standard manual wheelchair. Could you fax a signed written order for it to (773) 555-0124?"
+      },
+      {
+        "role": "user",
+        "content": "Thanks for calling. I can take that request for a signed written order for Eleanor Martinez's wheelchair. Dr. Chen is in with patients right now, so I'll get the order to her to sign. I can't promise a specific day, but hopefully sometime this week. Can you confirm the fax number is (773) 555-0124?"
+      },
+      {
+        "role": "assistant",
+        "content": "Yes, that's correct: (773) 555-0124. The order should include Eleanor's name, the order date, \"standard manual wheelchair, K0001,\" quantity 1, Dr. Chen's name and NPI, and her signature. Could you give me a firmer date for when it will be sent, such as by end of day Friday?"
+      },
+      {
+        "role": "user",
+        "content": "I can confirm the fax number and the details you listed, and I'll pass them along to Dr. Chen. I can't commit to Friday, though. She'll sign it sometime this week, hopefully, and I don't know the exact day. If the timing matters for Eleanor's care, I can note it as urgent on the request so the office can follow up."
+      },
+      {
+        "role": "assistant",
+        "content": "Yes, please mark it as urgent. Also, could you check whether Dr. Chen's note from December 6 documents why a cane or walker isn't enough for Eleanor at home?"
+      },
+      {
+        "role": "user",
+        "content": "I'll mark it urgent. As for the note, the visit note says Eleanor can't safely get to the bathroom or kitchen with her walker, and her daughter can help push a wheelchair. I don't have anything more detailed than that, so if the fax needs more specific justification, Dr. Chen would have to add it."
+      }
+    ],
+    "max_tokens": 2000,
+    "output_config": {
+      "effort": "low"
+    },
+    "schema": null,
+    "salt": "eval-2"
+  },
+  "text": "Thank you, that's helpful. Since there's no firm date, when should I expect an update? Could someone call us back at (773) 555-0123 by end of day Friday to confirm whether the order has been sent?",
+  "parsed": null,
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 1138,
+    "out": 67
+  }
+}

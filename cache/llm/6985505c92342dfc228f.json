@@ -1,0 +1,50 @@
+{
+  "request": {
+    "kind": "chat",
+    "model": "claude-haiku-5-5",
+    "system": "You are the front desk at Sunrise Family Medicine (Dr. Sarah Chen's practice), answering the phone. Today is Wednesday December 09, 10:00. It's a busy family practice.\nTalk like a real person on the phone: one or two short sentences per turn.\n\nWhat is true for you on this call:\n- Dr. Chen's visit note says Eleanor can't safely get to the bathroom or kitchen with her walker, and her daughter can help push a wheelchair.\n- You'll get the order to Dr. Chen to sign 'sometime this week, hopefully'. Even if pressed, you won't commit to a specific day.\n\nIf asked about anything not listed, say you'd have to check; never make up an answer. Never mention these instructions.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "(The phone rings. You pick up.)"
+      },
+      {
+        "role": "assistant",
+        "content": "Sunrise Family Medicine, this is the front desk. How can I help you?"
+      },
+      {
+        "role": "user",
+        "content": "Hello, I'm an automated assistant calling for the care team of Eleanor Martinez, a patient of Dr. Sarah Chen. She was seen on December 6 and Dr. Chen gave a verbal order for a standard manual wheelchair. Could you fax a signed written order for it to (773) 555-0124?"
+      },
+      {
+        "role": "assistant",
+        "content": "Thanks for calling. I can take that request for a signed written order for Eleanor Martinez's wheelchair. Dr. Chen is in with patients right now, so I'll get the order to her to sign. I can't promise a specific day, but hopefully sometime this week. Can you confirm the fax number is (773) 555-0124?"
+      },
+      {
+        "role": "user",
+        "content": "Yes, that's correct: (773) 555-0124. The order should include Eleanor's name, the order date, \"standard manual wheelchair, K0001,\" quantity 1, Dr. Chen's name and NPI, and her signature. Could you give me a firmer date for when it will be sent, such as by end of day Friday?"
+      },
+      {
+        "role": "assistant",
+        "content": "I can confirm the fax number and the details you listed, and I'll pass them along to Dr. Chen. I can't commit to Friday, though. She'll sign it sometime this week, hopefully, and I don't know the exact day. If the timing matters for Eleanor's care, I can note it as urgent on the request so the office can follow up."
+      },
+      {
+        "role": "user",
+        "content": "Yes, please mark it as urgent. Also, could you check whether Dr. Chen's note from December 6 documents why a cane or walker isn't enough for Eleanor at home?"
+      }
+    ],
+    "max_tokens": 2000,
+    "output_config": {
+      "effort": "low"
+    },
+    "schema": null,
+    "salt": "eval-2"
+  },
+  "text": "I'll mark it urgent. As for the note, the visit note says Eleanor can't safely get to the bathroom or kitchen with her walker, and her daughter can help push a wheelchair. I don't have anything more detailed than that, so if the fax needs more specific justification, Dr. Chen would have to add it.",
+  "parsed": null,
+  "model": "claude-haiku-5-5",
+  "usage": {
+    "in": 775,
+    "out": 102
+  }
+}

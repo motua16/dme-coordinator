@@ -1,0 +1,118 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-sonnet-5-5",
+    "system": "You read a phone call transcript and report only what THEM clearly said.\n\nFacts: for each fact key listed, report it only if THEM clearly answered it. value is true or false.\nevidence must be copied word for word from a single THEM line (a phrase of a few words is fine).\nIf THEM did not clearly answer, leave the fact out. Never use US lines as evidence.\n\nPromises: commitments THEM made to do something later (call back, send a document, deliver).\nfulfilled_by must be one of the promise keys listed. due_phrase is THEM's exact words about when\n(e.g. \"by tomorrow\", \"this afternoon\", \"Tuesday\"); evidence is copied word for word from a THEM line.\nDo not report promises US made.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Fact keys:\n- coverage_criteria_documented: the doctor's note does (true) or does not (false) document why a cane or walker isn't enough at home\n- order_request_received: the office has (true) or cannot find (false) our earlier request for the order\n\nPromise keys:\n- order_received: send (fax) the signed written order, or a corrected one\n\nTranscript:\nTHEM: Sunrise Family Medicine, this is the front desk. How can I help you?\nUS: Hi, I'm an automated assistant calling for the care team of Eleanor Martinez, a patient of Dr. Sarah Chen. She was seen on December 6 and Dr. Chen gave a verbal order for a standard manual wheelchair. Could you fax a signed written order for it?\nTHEM: I can look into that for you. Dr. Chen's visit note from December 6 is in the chart, so I can see the wheelchair recommendation. I'll get the written order over to her to sign. She signs these sometime this week, hopefully, but I can't promise a specific day. Can you give me a fax number for the care team?\nUS: Yes, the fax number is (773) 555-0124. The order should include Eleanor's name, the order date, \"standard manual wheelchair, K0001,\" quantity 1, Dr. Chen's name and NPI, and her signature. Could you also check whether her note documents why a cane or walker isn't enough for Eleanor at home?\nTHEM: I have the fax number and the order details. I'll pass those along to Dr. Chen with the written order. For the second question, the visit note says Eleanor can't safely get to the bathroom or kitchen with her walker, and her daughter can help push a wheelchair. I can't speak to anything beyond that. I'll get the order to Dr. Chen, and she'll sign it sometime this week, hopefully.\nUS: Thank you, that's helpful. Since \"sometime this week\" is a bit open, could you tell me the latest day you expect the signed order to be faxed? Even a target like Friday would help.\nTHEM: I understand why a target would help, but I can't commit to a specific day. Dr. Chen signs these when she gets to them, and I don't want to give you a date that I can't stand behind. If you need a firmer timeline, I'd suggest calling back Friday afternoon to check whether it's come through. I'll make sure the order is at the top of her list today.\nUS: That's fair, thank you. I'll have our team call back Friday afternoon at the latest to check on it, and our callback number is (773) 555-0123 if you need anything before then. Thanks for your help, and goodbye."
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "ExtractedFact": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "value": {
+              "title": "Value",
+              "type": "boolean"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "value",
+            "evidence"
+          ],
+          "title": "ExtractedFact",
+          "type": "object"
+        },
+        "ExtractedPromise": {
+          "properties": {
+            "what": {
+              "title": "What",
+              "type": "string"
+            },
+            "fulfilled_by": {
+              "title": "Fulfilled By",
+              "type": "string"
+            },
+            "due_phrase": {
+              "title": "Due Phrase",
+              "type": "string"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "what",
+            "fulfilled_by",
+            "due_phrase",
+            "evidence"
+          ],
+          "title": "ExtractedPromise",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/ExtractedFact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "promises": {
+          "items": {
+            "$ref": "#/$defs/ExtractedPromise"
+          },
+          "title": "Promises",
+          "type": "array"
+        }
+      },
+      "required": [
+        "facts",
+        "promises"
+      ],
+      "title": "Extraction",
+      "type": "object"
+    },
+    "salt": "eval-1"
+  },
+  "text": "{\"facts\":[{\"key\":\"coverage_criteria_documented\",\"value\":true,\"evidence\":\"the visit note says Eleanor can't safely get to the bathroom or kitchen with her walker\"}],\"promises\":[{\"what\":\"Get the written wheelchair order to Dr. Chen to sign and fax it to the care team\",\"fulfilled_by\":\"order_received\",\"due_phrase\":\"sometime this week, hopefully\",\"evidence\":\"I'll get the order to Dr. Chen, and she'll sign it sometime this week, hopefully.\"}]}",
+  "parsed": {
+    "facts": [
+      {
+        "key": "coverage_criteria_documented",
+        "value": true,
+        "evidence": "the visit note says Eleanor can't safely get to the bathroom or kitchen with her walker"
+      }
+    ],
+    "promises": [
+      {
+        "what": "Get the written wheelchair order to Dr. Chen to sign and fax it to the care team",
+        "fulfilled_by": "order_received",
+        "due_phrase": "sometime this week, hopefully",
+        "evidence": "I'll get the order to Dr. Chen, and she'll sign it sometime this week, hopefully."
+      }
+    ]
+  },
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 1798,
+    "out": 179
+  }
+}

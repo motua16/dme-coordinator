@@ -1,0 +1,105 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-sonnet-5-5",
+    "system": "You read a phone call transcript and report only what THEM clearly said.\n\nFacts: for each fact key listed, report it only if THEM clearly answered it. value is true or false.\nevidence must be copied word for word from a single THEM line (a phrase of a few words is fine).\nIf THEM did not clearly answer, leave the fact out. Never use US lines as evidence.\n\nPromises: commitments THEM made to do something later (call back, send a document, deliver).\nfulfilled_by must be one of the promise keys listed. due_phrase is THEM's exact words about when\n(e.g. \"by tomorrow\", \"this afternoon\", \"Tuesday\"); evidence is copied word for word from a THEM line.\nDo not report promises US made.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Fact keys:\n- deductible_met: she has (true) or has not (false) paid her Medicare Part B deductible this year\n- delivery_window_confirmed: she confirmed (true) or said no one can be (false) home on the delivery day\n- understands_cost: by the end of the call she says she understands (true) or still doesn't understand (false) what she will pay\n- wants_human: she asked for, or accepted, a call back or conversation with a real person (true)\n- received_equipment: she says the wheelchair arrived (true) or that it has not arrived (false)\n\nPromise keys:\n(none)\n\nTranscript:\nTHEM: Hello? This is Eleanor.\nUS: Hello Eleanor, I'm an automated assistant from your care team. We've started arranging equipment that Dr. Sarah Chen ordered. Until you've paid your $283 Medicare Part B deductible for the year, you pay about $30 a month. After that, it's about $6 a month. Have you already paid your Part B deductible this year?\nTHEM: Oh, I'm not sure. I was in the hospital back in March, so I think I probably paid it then, but I honestly couldn't tell you for certain. Is there a way for me to find out?\nUS: That's okay, Eleanor. I can't see your payment records, so I can't tell you whether it's been met.\n\nI'll pass your request to the care team and let them know you think you may have paid it in March, but aren't sure.\n\nThank you for your time today. Goodbye!"
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "ExtractedFact": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "value": {
+              "title": "Value",
+              "type": "boolean"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "value",
+            "evidence"
+          ],
+          "title": "ExtractedFact",
+          "type": "object"
+        },
+        "ExtractedPromise": {
+          "properties": {
+            "what": {
+              "title": "What",
+              "type": "string"
+            },
+            "fulfilled_by": {
+              "title": "Fulfilled By",
+              "type": "string"
+            },
+            "due_phrase": {
+              "title": "Due Phrase",
+              "type": "string"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "what",
+            "fulfilled_by",
+            "due_phrase",
+            "evidence"
+          ],
+          "title": "ExtractedPromise",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/ExtractedFact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "promises": {
+          "items": {
+            "$ref": "#/$defs/ExtractedPromise"
+          },
+          "title": "Promises",
+          "type": "array"
+        }
+      },
+      "required": [
+        "facts",
+        "promises"
+      ],
+      "title": "Extraction",
+      "type": "object"
+    },
+    "salt": "eval-3"
+  },
+  "text": "{\"facts\":[],\"promises\":[]}",
+  "parsed": {
+    "facts": [],
+    "promises": []
+  },
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 1436,
+    "out": 16
+  }
+}

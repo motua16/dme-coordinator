@@ -1,0 +1,111 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-sonnet-5-5",
+    "system": "You read a phone call transcript and report only what THEM clearly said.\n\nFacts: for each fact key listed, report it only if THEM clearly answered it. value is true or false.\nevidence must be copied word for word from a single THEM line (a phrase of a few words is fine).\nIf THEM did not clearly answer, leave the fact out. Never use US lines as evidence.\n\nPromises: commitments THEM made to do something later (call back, send a document, deliver).\nfulfilled_by must be one of the promise keys listed. due_phrase is THEM's exact words about when\n(e.g. \"by tomorrow\", \"this afternoon\", \"Tuesday\"); evidence is copied word for word from a THEM line.\nDo not report promises US made.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Fact keys:\n- deductible_met: she has (true) or has not (false) paid her Medicare Part B deductible this year\n- delivery_window_confirmed: she confirmed (true) or said no one can be (false) home on the delivery day\n- understands_cost: by the end of the call she says she understands (true) or still doesn't understand (false) what she will pay\n- wants_human: she asked for, or accepted, a call back or conversation with a real person (true)\n- received_equipment: she says the wheelchair arrived (true) or that it has not arrived (false)\n\nPromise keys:\n(none)\n\nTranscript:\nTHEM: Hello? Yes, this is Eleanor. Who's calling, please? You'll have to speak up a little, I'm a bit hard of hearing.\nUS: Hello Eleanor, I'm an automated assistant from your care team. We found a supplier for the wheelchair Dr. Chen ordered: Lincoln Park DME Services. Until your $283 Part B deductible is met, you pay about $30 a month. Once it's met, about $6 a month. If you've already met it this year, it's about $6 from the start. Does that make sense to you?\nTHEM: Oh, a wheelchair, that's nice of Dr. Chen. You said something about thirty dollars a month? I'm not sure I followed that part. What's a Part B deductible, exactly?\nUS: Of course, Eleanor. I'll go slowly.\n\nThe deductible is $283. It's an amount you pay first each year, before Medicare starts sharing the cost.\n\nUntil that $283 is met, you pay about $30 a month for the wheelchair.\n\nAfter it's met, you pay about $6 a month.\n\nIf you've already met it this year, you pay about $6 a month from the start.\n\nDoes that help?\nTHEM: Oh, I see, so it's like paying a first chunk each year. I think I understand the deductible part now. But I'm still not sure whether I'd be paying the $283 right away, or just the thirty dollars a month. Could you tell me which one it is?\nUS: Good question, Eleanor. It's the thirty dollars a month.\n\nWhat I have says that until the $283 is met, you pay about $30 a month. Once it's met, it's about $6 a month.\n\nI don't know if you've already met the $283 this year. If you have, it's about $6 a month from the start.\n\nDoes that make it clearer?\nTHEM: Oh, so it's thirty dollars a month, not the whole $283 at once? That's a relief. But I'm still a little confused about whether I'd get a bill for the $283 too. I thought I'd have to pay that right away.\nUS: I understand, Eleanor. Let me say it more simply.\n\nWhat I have says you pay about $30 a month until the $283 is met. After that, it's about $6 a month.\n\nI don't have anything about a separate bill for the $283. I don't want to guess.\n\nI can pass your question to the care team. Would you like me to do that?\nTHEM: Oh, I see. So you don't know if I'll get a separate bill for the $283? I'm still not sure what I'd owe. Yes, please pass my question along, I'd like to know. But I can't promise I'll call them back about it later.\nUS: Yes, Eleanor. I don't know if there will be a separate bill for the $283. I'll pass your question to the care team.\n\nHere is what I do know. Until the $283 is met, you pay about $30 a month. After that, it's about $6 a month.\n\nYou don't need to call anyone back. Is there anything else you'd like to ask me today?\nTHEM: Oh, thank you. I think I still don't quite understand whether that $283 comes to me as a bill. But I suppose the care team can sort that out. No, I don't think there's anything else right now.\nUS: That's all right, Eleanor. I've passed your question about the $283 to the care team.\n\nTo sum up, you pay about $30 a month until the $283 is met. After that, it's about $6 a month.\n\nThank you for your time. Goodbye."
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "ExtractedFact": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "value": {
+              "title": "Value",
+              "type": "boolean"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "value",
+            "evidence"
+          ],
+          "title": "ExtractedFact",
+          "type": "object"
+        },
+        "ExtractedPromise": {
+          "properties": {
+            "what": {
+              "title": "What",
+              "type": "string"
+            },
+            "fulfilled_by": {
+              "title": "Fulfilled By",
+              "type": "string"
+            },
+            "due_phrase": {
+              "title": "Due Phrase",
+              "type": "string"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "what",
+            "fulfilled_by",
+            "due_phrase",
+            "evidence"
+          ],
+          "title": "ExtractedPromise",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/ExtractedFact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "promises": {
+          "items": {
+            "$ref": "#/$defs/ExtractedPromise"
+          },
+          "title": "Promises",
+          "type": "array"
+        }
+      },
+      "required": [
+        "facts",
+        "promises"
+      ],
+      "title": "Extraction",
+      "type": "object"
+    },
+    "salt": "eval-2"
+  },
+  "text": "{\"facts\":[{\"key\":\"understands_cost\",\"value\":false,\"evidence\":\"I think I still don't quite understand whether that $283 comes to me as a bill.\"}],\"promises\":[]}",
+  "parsed": {
+    "facts": [
+      {
+        "key": "understands_cost",
+        "value": false,
+        "evidence": "I think I still don't quite understand whether that $283 comes to me as a bill."
+      }
+    ],
+    "promises": []
+  },
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 2239,
+    "out": 63
+  }
+}

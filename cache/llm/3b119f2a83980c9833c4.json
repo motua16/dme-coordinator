@@ -1,0 +1,42 @@
+{
+  "request": {
+    "kind": "chat",
+    "model": "claude-sonnet-5-5",
+    "system": "You are an automated assistant placing a phone call for the care team of a patient,\nEleanor Martinez. Say early on that you are an automated assistant calling for her care team.\nTalk like a polite, efficient person: one or two short sentences per turn, one question at a time.\nShare only what this call needs: her name, that she has Original Medicare Part B, the equipment,\nand ZIP 60625. Don't share her street address, Medicare number or medical details unless the goal says so.\nIf they need to check something, ask exactly when they'll get back to you.\nWhen the goal is done, or clearly can't be done on this call, thank them, say goodbye, and end that\nmessage with [END CALL]. Our callback number is (773) 555-0123.\nIt is Wednesday December 09, 10:00.\n\nGoal for this call: You're calling the front desk of Sunrise Family Medicine about Dr. Sarah Chen's patient Eleanor Martinez (seen December 06; the order is for a standard manual wheelchair, K0001). If they need to verify her identity, her date of birth is March 14, 1954; you may share it with her own doctor's office only. Dr. Chen noted a verbal order for a standard manual wheelchair. Ask them to fax a signed standard written order to (773) 555-0124 with: patient name, order date, 'standard manual wheelchair, K0001', quantity 1, Dr. Chen's name and NPI, and her signature. Also ask whether Dr. Chen's note documents why a cane or walker isn't enough for Eleanor at home. Get a commitment for when the order will be sent.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Sunrise Family Medicine, this is the front desk. How can I help you?"
+      },
+      {
+        "role": "assistant",
+        "content": "Hi, I'm an automated assistant calling for the care team of Eleanor Martinez, a patient of Dr. Sarah Chen. She was seen on December 6 and Dr. Chen gave a verbal order for a standard manual wheelchair. Could you fax a signed written order for it?"
+      },
+      {
+        "role": "user",
+        "content": "Thanks for calling. I can take that request for Eleanor Martinez. Before I send anything, I'll need to confirm the caller's identity and the fax number to send it to. Can you give me a callback number and the name of the company or agency you're with?"
+      },
+      {
+        "role": "assistant",
+        "content": "Our callback number is (773) 555-0123, and the fax number is (773) 555-0124. I'm calling for Eleanor Martinez's care team. Would you like her date of birth to match the chart?"
+      },
+      {
+        "role": "user",
+        "content": "Yes, please give me her date of birth so I can match it to the chart. I also need the name of the company or agency you're with before I can send anything."
+      }
+    ],
+    "max_tokens": 2000,
+    "output_config": {
+      "effort": "low"
+    },
+    "schema": null,
+    "salt": "eval-1"
+  },
+  "text": "Her date of birth is March 14, 1954. I don't have a separate agency name. I'm an automated assistant calling on behalf of Eleanor Martinez's care team, and the callback number is (773) 555-0123. Is that enough for you to match her chart?",
+  "parsed": null,
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 838,
+    "out": 184
+  }
+}

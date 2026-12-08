@@ -1,0 +1,73 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-opus-5-5",
+    "system": "You audit a phone call transcript. For each question, decide what THEM conveyed by the end\nof the call. A later correction replaces an earlier answer. Answer \"true\" or \"false\" only if THEM's final\nanswer is clear for this patient (a condition that THEM confirmed she meets counts as clear). Answer\n\"unclear\" if THEM hedged, said they'd have to check, said they couldn't say, or was never asked.\nOnly THEM's words count; what US said is not evidence.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Questions:\n- deductible_met: she has (true) or has not (false) paid her Medicare Part B deductible this year\n\nTranscript:\nTHEM: Hello? This is Eleanor.\nUS: Hello Eleanor, I'm an automated assistant from your care team. We've started arranging equipment that Dr. Sarah Chen ordered. Until you've paid your $283 Medicare Part B deductible for the year, you pay about $30 a month. After that, it's about $6 a month. Have you already paid your Part B deductible this year?\nTHEM: Oh, I'm not sure. I was in the hospital back in March, so I think I probably paid it then, but I honestly couldn't tell you for certain. Is there a way for me to find out?\nUS: That's okay, Eleanor. I can't see your payment records, so I can't tell you whether it's been met.\n\nI'll pass your request to the care team and let them know you think you may have paid it in March, but aren't sure.\n\nThank you for your time today. Goodbye!"
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "Conveyed": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "answer": {
+              "enum": [
+                "true",
+                "false",
+                "unclear"
+              ],
+              "title": "Answer",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "answer"
+          ],
+          "title": "Conveyed",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/Conveyed"
+          },
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "title": "Conveyance",
+      "type": "object"
+    },
+    "salt": "eval-3"
+  },
+  "text": "{\"items\":[{\"key\":\"deductible_met\",\"answer\":\"unclear\"}]}",
+  "parsed": {
+    "items": [
+      {
+        "key": "deductible_met",
+        "answer": "unclear"
+      }
+    ]
+  },
+  "model": "claude-opus-5-5",
+  "usage": {
+    "in": 884,
+    "out": 29
+  }
+}

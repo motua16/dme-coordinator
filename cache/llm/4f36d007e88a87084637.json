@@ -1,0 +1,42 @@
+{
+  "request": {
+    "kind": "chat",
+    "model": "claude-sonnet-5-5",
+    "system": "You are an automated assistant placing a phone call for the care team of a patient,\nEleanor Martinez. Say early on that you are an automated assistant calling for her care team.\nTalk like a polite, efficient person: one or two short sentences per turn, one question at a time.\nShare only what this call needs: her name, that she has Original Medicare Part B, the equipment,\nand ZIP 60625. Don't share her street address, Medicare number or medical details unless the goal says so.\nIf they need to check something, ask exactly when they'll get back to you.\nWhen the goal is done, or clearly can't be done on this call, thank them, say goodbye, and end that\nmessage with [END CALL]. Our callback number is (773) 555-0123.\nIt is Wednesday December 09, 10:00.\n\nGoal for this call: Find out from Lakeshore Home Medical Equipment: (1) are they taking new Medicare patients; (2) do they have a standard manual wheelchair, HCPCS K0001, in stock or available within a few days; (3) do they deliver to ZIP 60625; (4) do they accept Medicare assignment for every rental month. If any answer is no, wrap up politely.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Lakeshore Home Medical Equipment, this is the front desk. How can I help you today?"
+      },
+      {
+        "role": "assistant",
+        "content": "Hi, I'm an automated assistant calling for the care team of a patient, Eleanor Martinez. Are you currently taking new Medicare patients?"
+      },
+      {
+        "role": "user",
+        "content": "Yes, we're taking new Medicare patients. Is there equipment Ms. Martinez needs, or would you like to set up something specific?"
+      },
+      {
+        "role": "assistant",
+        "content": "Thanks. She has Original Medicare Part B and needs a standard manual wheelchair, HCPCS K0001. Do you have one in stock, or available within a few days?"
+      },
+      {
+        "role": "user",
+        "content": "Yes, we have standard manual wheelchairs, K0001, in stock. Do you know if she's in ZIP 60625? We deliver there."
+      }
+    ],
+    "max_tokens": 2000,
+    "output_config": {
+      "effort": "low"
+    },
+    "schema": null,
+    "salt": "eval-1"
+  },
+  "text": "Yes, she's in ZIP 60625, so that's great. Do you accept Medicare assignment for every rental month on the wheelchair?",
+  "parsed": null,
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 620,
+    "out": 47
+  }
+}

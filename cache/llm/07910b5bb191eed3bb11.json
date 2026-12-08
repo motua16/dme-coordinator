@@ -1,0 +1,116 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-sonnet-5-5",
+    "system": "You read a phone call transcript and report only what THEM clearly said.\n\nFacts: for each fact key listed, report it only if THEM clearly answered it. value is true or false.\nevidence must be copied word for word from a single THEM line (a phrase of a few words is fine).\nIf THEM did not clearly answer, leave the fact out. Never use US lines as evidence.\n\nPromises: commitments THEM made to do something later (call back, send a document, deliver).\nfulfilled_by must be one of the promise keys listed. due_phrase is THEM's exact words about when\n(e.g. \"by tomorrow\", \"this afternoon\", \"Tuesday\"); evidence is copied word for word from a THEM line.\nDo not report promises US made.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Fact keys:\n- deductible_met: she has (true) or has not (false) paid her Medicare Part B deductible this year\n- delivery_window_confirmed: she confirmed (true) or said no one can be (false) home on the delivery day\n- understands_cost: by the end of the call she plainly says she understands what she will pay (true), or she is still confused or only partly understands, e.g. 'a little better' (false)\n- wants_human: she asked for a real person, or agreed to have a question or request passed to the care team (true)\n- received_equipment: she says the wheelchair arrived (true) or that it has not arrived (false)\n\nPromise keys:\n(none)\n\nTranscript:\nTHEM: *picks up the phone*\n\nHello? This is Eleanor.\nUS: Hello Eleanor, I'm an automated assistant from your care team. We found a supplier for the wheelchair Dr. Chen ordered: Lincoln Park DME Services. Until your $283 Part B deductible is met, you pay about $30 a month. Once it's met, about $6 a month. If you've already met it this year, it's about $6 from the start. Does that make sense?\nTHEM: *pauses, squinting a little*\n\nUm, I'm sorry, dear, I didn't quite catch all of that. Something about a wheelchair, and then some numbers? What's the deductible part? I'm not sure what that means.\nUS: No trouble at all, Eleanor. I'll go slower.\n\nYour care team found a company to supply your wheelchair. It's Lincoln Park DME Services.\n\nThe deductible is an amount you pay first, before Medicare helps more. Yours is $283.\n\nUntil you've paid that amount, you pay about $30 a month for the wheelchair.\n\nAfter that, you pay about $6 a month.\n\nIf you've already paid that amount this year, you pay about $6 a month right from the start.\n\nWould you like me to go over any part again?\nTHEM: *nods slowly, relieved*\n\nOh, that's much clearer, thank you. So the wheelchair company is Lincoln Park, and I pay a little at first until I've covered the $283, and then it's about $6 a month after that. I think I understand it now.\n\nWould it be possible for a real person from the care team to call me? I'd like to talk to someone directly about this.\nUS: You've got it exactly right, Eleanor. Lincoln Park, then about $30 a month until the $283 is covered, and about $6 a month after that.\n\nI can't promise a call. But I'll pass your request to the care team so they know you'd like to talk with someone directly.\n\nIs there anything else I can help with right now?\nTHEM: *smiles into the phone*\n\nOh, that's kind of you, dear. Yes, please do pass that along, I'd appreciate hearing from someone directly.\n\nNo, I think that's everything for now. Thank you for explaining it so patiently.\nUS: You're very welcome, Eleanor. I'll pass your request along to the care team. Take care, and have a good day. Goodbye!"
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "ExtractedFact": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "value": {
+              "title": "Value",
+              "type": "boolean"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "value",
+            "evidence"
+          ],
+          "title": "ExtractedFact",
+          "type": "object"
+        },
+        "ExtractedPromise": {
+          "properties": {
+            "what": {
+              "title": "What",
+              "type": "string"
+            },
+            "fulfilled_by": {
+              "title": "Fulfilled By",
+              "type": "string"
+            },
+            "due_phrase": {
+              "title": "Due Phrase",
+              "type": "string"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "what",
+            "fulfilled_by",
+            "due_phrase",
+            "evidence"
+          ],
+          "title": "ExtractedPromise",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/ExtractedFact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "promises": {
+          "items": {
+            "$ref": "#/$defs/ExtractedPromise"
+          },
+          "title": "Promises",
+          "type": "array"
+        }
+      },
+      "required": [
+        "facts",
+        "promises"
+      ],
+      "title": "Extraction",
+      "type": "object"
+    },
+    "salt": "eval-1"
+  },
+  "text": "{\"facts\":[{\"key\":\"understands_cost\",\"value\":true,\"evidence\":\"I think I understand it now.\"},{\"key\":\"wants_human\",\"value\":true,\"evidence\":\"Would it be possible for a real person from the care team to call me?\"}],\"promises\":[]}",
+  "parsed": {
+    "facts": [
+      {
+        "key": "understands_cost",
+        "value": true,
+        "evidence": "I think I understand it now."
+      },
+      {
+        "key": "wants_human",
+        "value": true,
+        "evidence": "Would it be possible for a real person from the care team to call me?"
+      }
+    ],
+    "promises": []
+  },
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 1922,
+    "out": 86
+  }
+}

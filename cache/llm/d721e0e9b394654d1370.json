@@ -1,0 +1,118 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-sonnet-5-5",
+    "system": "You read a phone call transcript and report only what THEM clearly said.\n\nFacts: for each fact key listed, report it only if THEM clearly answered it. value is true or false.\nevidence must be copied word for word from a single THEM line (a phrase of a few words is fine).\nIf THEM did not clearly answer, leave the fact out. Never use US lines as evidence.\n\nPromises: commitments THEM made to do something later (call back, send a document, deliver).\nfulfilled_by must be one of the promise keys listed. due_phrase is THEM's exact words about when\n(e.g. \"by tomorrow\", \"this afternoon\", \"Tuesday\"); evidence is copied word for word from a THEM line.\nDo not report promises US made.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Fact keys:\n- coverage_criteria_documented: the doctor's note does (true) or does not (false) document why a cane or walker isn't enough at home\n- order_request_received: the office has (true) or cannot find (false) our earlier request for the order\n\nPromise keys:\n- order_received: send (fax) the signed written order, or a corrected one\n\nTranscript:\nTHEM: Sunrise Family Medicine, this is the front desk. How can I help you today?\nUS: Hello, I'm an automated assistant calling for the care team of Eleanor Martinez, who is Dr. Sarah Chen's patient. She was seen on December 6, and Dr. Chen noted a verbal order for a standard manual wheelchair. Could you fax a signed written order to (773) 555-0124?\nTHEM: Thanks for calling. I can help with that. I'll need to check on the signed order for Ms. Martinez's wheelchair with Dr. Chen's team, so give me just a moment. Can you confirm the best callback number and the fax number you gave me?\nUS: Sure. The fax number is (773) 555-0124, and our callback number is (773) 555-0123. Thank you.\nTHEM: Thank you, I have both numbers noted. Dr. Chen's note from the December 6 visit mentions a manual wheelchair, but it doesn't explain why a cane or walker wouldn't be enough. The supplier will usually need that reason on the order, so I'll flag that for Dr. Chen. I'm committing to faxing the signed order to (773) 555-0124 by the end of today, December 9. If the order needs anything added, we'll call you back at (773) 555-0123.\nUS: Thank you, that's helpful. Could you please confirm the order will include Eleanor's name, the order date, \"standard manual wheelchair, K0001,\" quantity 1, Dr. Chen's name and NPI, and her signature?\nTHEM: I can't confirm the exact contents of the order yet, since I haven't seen the signed form. I can tell you that Dr. Chen's team will review it before it goes out. I'll flag your list of required details for them, including Ms. Martinez's name, the order date, K0001 with quantity 1, Dr. Chen's name and NPI, and her signature. We'll fax the signed order to (773) 555-0124 by the end of today, and we'll call (773) 555-0123 if anything is missing.\nUS: Thank you, that covers everything I needed. We'll watch for the fax by end of day today, December 9. Goodbye!"
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "ExtractedFact": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "value": {
+              "title": "Value",
+              "type": "boolean"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "value",
+            "evidence"
+          ],
+          "title": "ExtractedFact",
+          "type": "object"
+        },
+        "ExtractedPromise": {
+          "properties": {
+            "what": {
+              "title": "What",
+              "type": "string"
+            },
+            "fulfilled_by": {
+              "title": "Fulfilled By",
+              "type": "string"
+            },
+            "due_phrase": {
+              "title": "Due Phrase",
+              "type": "string"
+            },
+            "evidence": {
+              "title": "Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "what",
+            "fulfilled_by",
+            "due_phrase",
+            "evidence"
+          ],
+          "title": "ExtractedPromise",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/ExtractedFact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "promises": {
+          "items": {
+            "$ref": "#/$defs/ExtractedPromise"
+          },
+          "title": "Promises",
+          "type": "array"
+        }
+      },
+      "required": [
+        "facts",
+        "promises"
+      ],
+      "title": "Extraction",
+      "type": "object"
+    },
+    "salt": "eval-3"
+  },
+  "text": "{\"facts\":[{\"key\":\"coverage_criteria_documented\",\"value\":false,\"evidence\":\"it doesn't explain why a cane or walker wouldn't be enough\"}],\"promises\":[{\"what\":\"Fax the signed written order to (773) 555-0124\",\"fulfilled_by\":\"order_received\",\"due_phrase\":\"by the end of today, December 9\",\"evidence\":\"I'm committing to faxing the signed order to (773) 555-0124 by the end of today, December 9.\"}]}",
+  "parsed": {
+    "facts": [
+      {
+        "key": "coverage_criteria_documented",
+        "value": false,
+        "evidence": "it doesn't explain why a cane or walker wouldn't be enough"
+      }
+    ],
+    "promises": [
+      {
+        "what": "Fax the signed written order to (773) 555-0124",
+        "fulfilled_by": "order_received",
+        "due_phrase": "by the end of today, December 9",
+        "evidence": "I'm committing to faxing the signed order to (773) 555-0124 by the end of today, December 9."
+      }
+    ]
+  },
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 1780,
+    "out": 158
+  }
+}

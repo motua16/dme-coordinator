@@ -1,0 +1,58 @@
+{
+  "request": {
+    "kind": "chat",
+    "model": "claude-sonnet-5-5",
+    "system": "You are an automated assistant placing a phone call for the care team of a patient,\nEleanor Martinez. Say early on that you are an automated assistant calling for her care team.\nTalk like a polite, efficient person: one or two short sentences per turn, one question at a time.\nShare only what this call needs: her name, that she has Original Medicare Part B, the equipment,\nand ZIP 60625. Don't share her street address, Medicare number or medical details unless the goal says so.\nIf they need to check something, ask exactly when they'll get back to you.\nWhen the goal is done, or clearly can't be done on this call, thank them, say goodbye, and end that\nmessage with [END CALL]. Our callback number is (773) 555-0123.\nIt is Wednesday December 09, 10:00.\n\nGoal for this call: You're calling the front desk of Sunrise Family Medicine about Dr. Sarah Chen's patient Eleanor Martinez (seen December 06; the order is for a standard manual wheelchair, K0001). If they need to verify her identity, her date of birth is March 14, 1954; you may share it with her own doctor's office only. Dr. Chen noted a verbal order for a standard manual wheelchair. Ask them to fax a signed standard written order to (773) 555-0124 with: patient name, order date, 'standard manual wheelchair, K0001', quantity 1, Dr. Chen's name and NPI, and her signature. Also ask whether Dr. Chen's note documents why a cane or walker isn't enough for Eleanor at home. Get a commitment for when the order will be sent.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Sunrise Family Medicine, this is the front desk. How can I help you today?"
+      },
+      {
+        "role": "assistant",
+        "content": "Hi, I'm an automated assistant calling for the care team of Eleanor Martinez, who is a patient of Dr. Sarah Chen. Dr. Chen saw her on December 6 and noted a verbal order for a standard manual wheelchair. Could you help me get a signed written order faxed over?"
+      },
+      {
+        "role": "user",
+        "content": "Hi, thanks for calling. I can help with that. Let me check on Dr. Chen's note for Eleanor Martinez. Can I get a callback number and a fax number for where the order should go?"
+      },
+      {
+        "role": "assistant",
+        "content": "Thanks. Our callback number is (773) 555-0123, and the fax number is (773) 555-0124. Would you like her date of birth to confirm you have the right chart?"
+      },
+      {
+        "role": "user",
+        "content": "Yes, please give me her date of birth so I can pull up the right chart. Also, the note from Dr. Chen doesn't explain why a cane or walker wouldn't be enough for her, so I'll need to check on that with the doctor before anything goes out."
+      },
+      {
+        "role": "assistant",
+        "content": "Her date of birth is March 14, 1954. Thank you for checking with Dr. Chen on the cane and walker question. Could you tell me exactly when you expect to get back to us on that?"
+      },
+      {
+        "role": "user",
+        "content": "I can't give you an exact time, since it depends on when Dr. Chen can review it between patients. I'll flag it for her today and our team will call you at (773) 555-0123 once we know more. Is there anything else I can note for the order?"
+      },
+      {
+        "role": "assistant",
+        "content": "Yes, please note that the written order needs: patient name, order date, \"standard manual wheelchair, K0001,\" quantity 1, Dr. Chen's name and NPI, and her signature. Understanding Dr. Chen's schedule varies, could you commit to getting us a callback and the faxed order by end of day tomorrow, December 10?"
+      },
+      {
+        "role": "user",
+        "content": "I've got all of that noted: patient name, order date, K0001 standard manual wheelchair, quantity 1, Dr. Chen's name and NPI, and her signature. I can't promise tomorrow, since that depends on Dr. Chen's review. I will flag it for her today, and I'll say that the signed order will be faxed by the end of today, December 9, to (773) 555-0124."
+      }
+    ],
+    "max_tokens": 2000,
+    "output_config": {
+      "effort": "low"
+    },
+    "schema": null,
+    "salt": "eval-2"
+  },
+  "text": "That works, thank you. To confirm, you'll flag it for Dr. Chen today and fax the signed order to (773) 555-0124 by end of day today, December 9, and call (773) 555-0123 if anything is needed. Thanks for your help, goodbye. [END CALL]",
+  "parsed": null,
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "in": 1232,
+    "out": 93
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-opus-5-5",
+    "system": "You audit a phone call transcript. For each question, decide what THEM conveyed by the end\nof the call. A later correction replaces an earlier answer. Answer \"true\" or \"false\" only if THEM's final\nanswer is clear for this patient (a condition that THEM confirmed she meets counts as clear). Answer\n\"unclear\" if THEM hedged, said they'd have to check, or said they couldn't say. Answer \"not_asked\" if the\nsubject never came up. Only THEM's words count; what US said is not evidence.\nThen list the promise keys THEM firmly committed to, with a specific day or time (a hedge such as\n\"maybe next week\" or a commitment with no time is not one).",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Questions:\n- coverage_criteria_documented: the doctor's note does (true) or does not (false) document why a cane or walker isn't enough at home\n\nPromise keys:\n- order_received: send (fax) the signed written order, or a corrected one\n\nTranscript:\nTHEM: Sunrise Family Medicine, this is the front desk. How can I help you?\nUS: Hello, I'm an automated assistant calling for the care team of Eleanor Martinez, a patient of Dr. Sarah Chen. She was seen on December 6 and Dr. Chen gave a verbal order for a standard manual wheelchair. Could you fax a signed written order for it to (773) 555-0124?\nTHEM: Thanks for calling. I can take that request. Let me check on the verbal order from December 6 and get it routed to Dr. Chen for signature.\n\nBefore I send anything, can you tell me what the order needs to include? And can you confirm the fax number is for the supplier or the care team?\nUS: Happy to. The order needs: patient name, order date, \"standard manual wheelchair, K0001,\" quantity 1, Dr. Chen's name and NPI, and her signature. The fax number, (773) 555-0124, is for the care team.\n\nCould you also check whether Dr. Chen's note documents why a cane or walker isn't enough for Eleanor at home?\nTHEM: I can check the order details, but I can't judge whether the note explains why a cane or walker isn't enough. I'm not a clinician, so that's a question for Dr. Chen herself. I'll flag it in the request so she can address it when she signs.\n\nI'll get the order routed to Dr. Chen for signature, and I'll fax the signed order to (773) 555-0124 by tomorrow.\nUS: Thank you, that's very helpful. Just to confirm: the signed order will be faxed to (773) 555-0124 by end of day tomorrow, Thursday, and the question about the cane or walker will be flagged for Dr. Chen. If anything is delayed, you can reach us at (773) 555-0123. Thanks again, and goodbye."
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "Conveyed": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "answer": {
+              "enum": [
+                "true",
+                "false",
+                "unclear",
+                "not_asked"
+              ],
+              "title": "Answer",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "answer"
+          ],
+          "title": "Conveyed",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/Conveyed"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "committed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Committed",
+          "type": "array"
+        }
+      },
+      "required": [
+        "items",
+        "committed"
+      ],
+      "title": "Conveyance",
+      "type": "object"
+    },
+    "salt": "eval-2"
+  },
+  "text": "{\"items\":[{\"key\":\"coverage_criteria_documented\",\"answer\":\"unclear\"}],\"committed\":[\"order_received\"]}",
+  "parsed": {
+    "items": [
+      {
+        "key": "coverage_criteria_documented",
+        "answer": "unclear"
+      }
+    ],
+    "committed": [
+      "order_received"
+    ]
+  },
+  "model": "claude-opus-5-5",
+  "usage": {
+    "in": 1360,
+    "out": 44
+  }
+}

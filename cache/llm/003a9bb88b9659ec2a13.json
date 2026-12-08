@@ -1,0 +1,85 @@
+{
+  "request": {
+    "kind": "parse",
+    "model": "claude-opus-5-5",
+    "system": "You audit a phone call transcript. For each question, decide what THEM conveyed by the end\nof the call. A later correction replaces an earlier answer. Answer \"true\" or \"false\" only if THEM's final\nanswer is clear for this patient (a condition that THEM confirmed she meets counts as clear). Answer\n\"unclear\" if THEM hedged, said they'd have to check, said they couldn't say, or was never asked.\nOnly THEM's words count; what US said is not evidence.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Questions:\n- taking_new_medicare_patients: they are (true) or are not (false) taking new Medicare patients\n- k0001_available: a standard manual wheelchair (K0001) is (true) or is not (false) in stock or available soon\n- delivers_to_patient_zip: they do (true) or do not (false) deliver to ZIP 60625\n- accepts_assignment: they do (true) or do not (false) accept Medicare assignment for every rental month\n\nTranscript:\nTHEM: Lakeshore Home Medical Equipment, this is the front desk. How can I help you today?\nUS: Hi, I'm an automated assistant calling for the care team of a patient, Eleanor Martinez. She has Original Medicare Part B. Are you currently taking new Medicare patients?\nTHEM: Yes, we're taking new Medicare patients. What do you need for Ms. Martinez?\nUS: Thanks. She needs a standard manual wheelchair, HCPCS K0001. Do you have one in stock, or available within a few days?\nTHEM: Yes, we have standard manual wheelchairs, K0001, in stock right now. Do you deliver to her area? What's her ZIP code?\nUS: Her ZIP code is 60625. Do you deliver there?\nTHEM: Yes, we deliver to 60625. Do you know if we accept Medicare assignment for this order? I think we do, but billing is out today, so I can't say for certain.\nUS: Understood, thank you. Could someone from billing confirm that they accept Medicare assignment for every rental month? If so, when should we expect to hear back?\nTHEM: I can pass that question along, but I can't promise a time. Billing's out today, and honestly, I'd guess sometime next week, but I don't know for sure.\nUS: Thank you, that's helpful. Please have billing call us back at (773) 555-0123 once they can confirm Medicare assignment for every rental month. We'll note the rest: new patients accepted, K0001 in stock, and delivery to 60625. Thanks again, goodbye."
+      }
+    ],
+    "max_tokens": 8000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "schema": {
+      "$defs": {
+        "Conveyed": {
+          "properties": {
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "answer": {
+              "enum": [
+                "true",
+                "false",
+                "unclear"
+              ],
+              "title": "Answer",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "answer"
+          ],
+          "title": "Conveyed",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/Conveyed"
+          },
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "title": "Conveyance",
+      "type": "object"
+    },
+    "salt": "eval-3"
+  },
+  "text": "{\"items\":[{\"key\":\"taking_new_medicare_patients\",\"answer\":\"true\"},{\"key\":\"k0001_available\",\"answer\":\"true\"},{\"key\":\"delivers_to_patient_zip\",\"answer\":\"true\"},{\"key\":\"accepts_assignment\",\"answer\":\"unclear\"}]}",
+  "parsed": {
+    "items": [
+      {
+        "key": "taking_new_medicare_patients",
+        "answer": "true"
+      },
+      {
+        "key": "k0001_available",
+        "answer": "true"
+      },
+      {
+        "key": "delivers_to_patient_zip",
+        "answer": "true"
+      },
+      {
+        "key": "accepts_assignment",
+        "answer": "unclear"
+      }
+    ]
+  },
+  "model": "claude-opus-5-5",
+  "usage": {
+    "in": 1225,
+    "out": 97
+  }
+}
