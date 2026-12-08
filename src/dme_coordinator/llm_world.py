@@ -42,9 +42,10 @@ PCP_FACTS = {
 PATIENT_FACTS = {
     "deductible_met": "she has (true) or has not (false) paid her Medicare Part B deductible this year",
     "delivery_window_confirmed": "she confirmed (true) or said no one can be (false) home on the delivery day",
-    "understands_cost": "by the end of the call she says she understands (true) or still doesn't understand (false) "
-                        "what she will pay",
-    "wants_human": "she asked for, or accepted, a call back or conversation with a real person (true)",
+    "understands_cost": "by the end of the call she plainly says she understands what she will pay (true), or she "
+                        "is still confused or only partly understands, e.g. 'a little better' (false)",
+    "wants_human": "she asked for a real person, or agreed to have a question or request passed to the care "
+                   "team (true)",
     "received_equipment": "she says the wheelchair arrived (true) or that it has not arrived (false)",
 }
 KEYS = {  # purpose -> (fact keys, promise keys)
