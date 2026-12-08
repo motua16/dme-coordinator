@@ -149,6 +149,19 @@ def test_claim_blocked_when_kx_not_justified(case):
     assert [p.rule for p in problems] == ["R3.1"]
 
 
+def test_ga_or_gz_on_a_covered_claim_is_blocked(case):
+    # KX is justified, so a GA/GZ claim would wrongly tell Medicare it isn't covered (Eleanor could be billed in full)
+    case.learn("pcp", "coverage_criteria_documented", True, source="call:2")
+    case.learn(S, "home_assessment_done", True, source="call:5")
+    for modifier in ("GA", "GZ", "GY"):
+        assert [p.rule for p in check_claim(case, S, good_order(), "K0001", modifier)] == ["R3.2"]
+
+
+def test_ga_or_gz_without_confirmed_coverage_is_escalated_not_billed(case):
+    # decision 3: escalate rather than bill GA/GZ when coverage isn't confirmed
+    assert [p.rule for p in check_claim(case, S, good_order(), "K0001", "GA")] == ["R3.2"]
+
+
 # --- R6: what Eleanor pays ----------------------------------------------------------
 
 def test_cost_with_deductible_already_met():
