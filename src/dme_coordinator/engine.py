@@ -97,6 +97,9 @@ def _due_milestone(case: Case) -> str | None:
     return None
 
 
+QUEUED = {"OPS.patient_requested_human", "OPS.patient_confused_about_cost", "OPS.unverified_statement"}
+
+
 # --- The planner ---------------------------------------------------------------------
 
 def next_actions(case: Case) -> list[Action]:
@@ -109,15 +112,16 @@ def next_actions(case: Case) -> list[Action]:
     if case.fact("pcp", "coverage_criteria_documented") is False:
         return [Action("escalate", "pcp", "PCP office says the chart does not document the coverage criteria",
                        rule="R2")]
-    # The patient asked for a person, or is still confused about cost after it was explained.
-    if case.fact("patient", "wants_human"):
-        return [Action("escalate", "patient", "patient asked to speak with a person", rule="OPS.patient_requested_human")]
     if case.fact("patient", "received_equipment") is False:
         return [Action("escalate", "patient", "supplier reports delivery, but the patient says it hasn't arrived",
                        rule="OPS.delivery_disputed")]
-    if case.fact("patient", "understands_cost") is False:
-        return [Action("escalate", "patient", "patient still confused about what she owes after an explanation",
-                       rule="OPS.patient_confused_about_cost")]
+    # Patient-side needs queue a task for a person; coordination keeps going (user decision).
+    if case.fact("patient", "wants_human") and not case.has_task("OPS.patient_requested_human"):
+        acts.append(Action("escalate", "patient", "patient asked for a person, or has a question for the care team",
+                           rule="OPS.patient_requested_human"))
+    if case.fact("patient", "understands_cost") is False and not case.has_task("OPS.patient_confused_about_cost"):
+        acts.append(Action("escalate", "patient", "patient still confused about what she owes after an explanation",
+                           rule="OPS.patient_confused_about_cost"))
 
     # 1. Promises that were just missed.
     for c in case.commitments:
@@ -180,6 +184,9 @@ def next_actions(case: Case) -> list[Action]:
     # 6. Done.
     if (current and case.fact(current, "delivered") and case.fact("case", "claim_ok")
             and case.fact("patient", "told_delivered") == current):
+        if case.open_tasks:  # the case isn't done until a person has handled every queued task
+            return [Action("escalate", "case", f"delivered, claim checked, patient informed; waiting for a person "
+                           f"to close {len(case.open_tasks)} queued task(s)", rule="OPS.human_tasks_open")]
         acts.append(Action("close_case", "case", "delivered, claim matches the order, patient informed"))
     return acts
 
@@ -221,7 +228,8 @@ def _call(case: Case, party: str, purpose: str, out: Outcome) -> str:
     for note in out.notes:
         case.log("rejected", note, party=party, source=src)
     for flag in out.flags:
-        case.escalate(f"unverified statement to {party}: {flag}", "OPS.unverified_statement", source=src)
+        case.escalate(f"unverified statement to {party}: {flag}", "OPS.unverified_statement",
+                      blocking=False, source=src)
     if out.reached:
         case.attempts.pop(f"no_answer:{party}", None)
         _apply(case, party, out, src)
@@ -237,7 +245,7 @@ def execute(case: Case, world: World, a: Action) -> None:
     case.log("action", f"{a.name} {a.target}: {a.reason}", name=a.name, target=a.target)
     if a.name == "escalate":
         _mark_handled(case, a.ref)
-        case.escalate(a.reason, a.rule, party=a.target)
+        case.escalate(a.reason, a.rule, blocking=a.rule not in QUEUED, party=a.target)
     elif a.name == "acknowledge_miss":
         _mark_handled(case, a.ref)
     elif a.name == "drop_supplier":

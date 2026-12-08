@@ -91,6 +91,7 @@ class Escalation(BaseModel):
     at: datetime
     reason: str
     rule: str  # the rule or policy that required a human
+    blocking: bool = True  # False: a task queued for a person while the case keeps going
     context: dict[str, Any] = {}
 
 
@@ -132,7 +133,16 @@ class Case(BaseModel):
                 return f.value
         return default
 
-    def escalate(self, reason: str, rule: str, **context: Any) -> None:
-        self.escalations.append(Escalation(at=self.now, reason=reason, rule=rule, context=context))
-        self.status = "needs_human"
-        self.log("escalation", reason, rule=rule, **context)
+    def escalate(self, reason: str, rule: str, blocking: bool = True, **context: Any) -> None:
+        """Blocking: stop the case for a person. Non-blocking: queue a task for a person; keep going."""
+        self.escalations.append(Escalation(at=self.now, reason=reason, rule=rule, blocking=blocking, context=context))
+        if blocking:
+            self.status = "needs_human"
+        self.log("escalation" if blocking else "human_task", reason, rule=rule, **context)
+
+    @property
+    def open_tasks(self) -> list[Escalation]:
+        return [e for e in self.escalations if not e.blocking]  # a person closes these outside the system
+
+    def has_task(self, rule: str) -> bool:
+        return any(e.rule == rule for e in self.open_tasks)

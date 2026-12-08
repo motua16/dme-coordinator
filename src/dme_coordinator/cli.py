@@ -17,7 +17,7 @@ from .scenario import eleanor_world
 
 START = datetime(2026, 12, 8, 21, 0)  # Tuesday 9pm: intake done, the care advocate has gone home
 SHOWN = {"intake", "action", "call", "inbound", "promise", "promise_kept", "promise_missed",
-         "order_invalid", "order_valid", "escalation", "rejected"}
+         "order_invalid", "order_valid", "escalation", "human_task", "rejected"}
 
 
 def print_timeline(case, transcripts: bool = False) -> None:
@@ -45,7 +45,8 @@ def print_summary(case) -> None:
           f"({sum(c.status == 'kept' for c in case.commitments)} kept, "
           f"{sum(c.status == 'missed' for c in case.commitments)} missed)")
     for esc in case.escalations:
-        print(f"NEEDS HUMAN [{esc.rule}]: {esc.reason}")
+        kind = "NEEDS HUMAN (case stopped)" if esc.blocking else "HUMAN TASK (case kept going)"
+        print(f"{kind} {esc.at:%a %H:%M} [{esc.rule}]: {esc.reason}")
 
 
 def print_extraction_check(world) -> None:

@@ -92,6 +92,10 @@ These are business rules for working the case, not Medicare rules. Their values 
 
 ### When the case goes to a person (each escalation cites one of these)
 
+Rules marked (task) queue a task for a person and the case keeps going: a patient's question
+shouldn't stop supplier and doctor work overnight. Every other rule stops the case. The case is
+never marked done while a task is open. (Decision made with the user, step 6.)
+
 | Rule | Trigger |
 |---|---|
 | R2 | The doctor's office says the coverage criteria are not documented |
@@ -101,8 +105,9 @@ These are business rules for working the case, not Medicare rules. Their values 
 | OPS.missed_promise | The chosen supplier missed a promise after the allowed follow-up |
 | OPS.claim_check | The supplier's claim doesn't match the order or rules (code, modifier) |
 | OPS.patient_unreachable | Eleanor was not reached after the allowed tries |
-| OPS.patient_requested_human | Eleanor asked for, or accepted, a call from a person |
-| OPS.patient_confused_about_cost | Eleanor still didn't understand what she'll pay |
+| OPS.patient_requested_human | Eleanor asked for a person, or agreed to have a question passed to the care team (task) |
+| OPS.patient_confused_about_cost | Eleanor still didn't understand what she'll pay (task) |
 | OPS.delivery_disputed | The supplier reports delivery, but Eleanor says it hasn't arrived |
-| OPS.unverified_statement | The AI caller said a number or date that isn't on the fact sheet |
+| OPS.unverified_statement | The AI caller said a number or date that isn't on the fact sheet (task) |
+| OPS.human_tasks_open | Everything is done, but a queued task hasn't been closed by a person |
 | OPS.stuck / OPS.loop_guard | Nothing left to do but the case isn't done, or too many steps (safety nets) |
