@@ -33,7 +33,7 @@ from .llm_world import KEYS, PERSONAS, caller_system, patient_caller_system, pcp
 from .patient import draft_message, fact_sheet, review_claims
 
 NOW = datetime(2026, 12, 9, 10, 0)  # a Wednesday morning
-SUPPLIER = "Lakeshore Mobility & Medical"
+SUPPLIER = "Lakeshore Home Medical Equipment"  # from the directory
 LINCOLN = "supplier:lincoln-park-dme-services"
 
 
