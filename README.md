@@ -25,7 +25,10 @@ uv run dme-coordinator --llm --replay --transcripts
 # 3. The extraction eval (12 tricky calls x 3 runs, plus claim review), replayed the same way
 uv run dme-eval --replay
 
-# Tests (117), no key needed
+# 4. Failure drills: break one party (silent doctor's office, no supplier, ...) and see where the case stops
+uv run python scripts/drills.py
+
+# Tests (118), no key needed
 uv run pytest -q
 ```
 
