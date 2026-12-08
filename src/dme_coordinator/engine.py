@@ -352,10 +352,11 @@ def apply_inbound(case: Case, ev: Inbound) -> None:
         case.learn("case", "claim_ok", not problems, source="rules",
                    evidence="; ".join(f"{p.rule}: {p.message}" for p in problems))
         if problems:
-            case.escalate("claim does not match the order", "OPS.claim_check", rules=[p.rule for p in problems])
+            case.escalate("claim check failed: " + "; ".join(p.message for p in problems), "OPS.claim_check",
+                          rules=[p.rule for p in problems])
 
 
-# --- Patient messages (templates now; LLM-drafted in step 5) -------------------------
+# --- Patient messages (templates; with --llm, drafted by Claude from the fact sheet) --
 
 def _supplier_name(case: Case, party: str | None) -> str:
     return next((s.name for s in case.suppliers if f"supplier:{s.id}" == party), "the supplier")

@@ -55,7 +55,7 @@ Not read directly: LCD L33788, article A52497 and article A55426 on cms.gov (403
 - R3.3: **GY** if the chair is only for use outside the home. That's non-covered, because the DME benefit requires use in the home [S2 p.1].
 - R3.4: "Claim lines billed without a KX, GA, GY, or GZ modifier will be rejected as missing information."
 
-The validator derives the expected modifier from facts: KX only when the R2 confirmation and the R5 home assessment are both recorded. Otherwise it blocks the hand-off; it doesn't bill GA/GZ on the patient's behalf.
+The validator derives the expected modifier from facts: KX only when the R2 confirmation and the R5 home assessment are both recorded. Otherwise it blocks the hand-off; it doesn't bill GA/GZ on the patient's behalf. The claim check accepts only KX: a supplier's claim billed GA, GZ or GY stops the case for a person (a covered item billed as not covered can leave the patient paying in full).
 
 ## R4: Prior authorization and face-to-face rules
 

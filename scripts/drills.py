@@ -36,12 +36,18 @@ def no_supplier_answers(w):
     w.suppliers.clear()
 
 
+def supplier_bills_ga_not_kx(w):
+    report = w.suppliers["supplier:lincoln-park-dme-services"][1].later[0]
+    next(s for s in report.said if s.key == "claim_modifier").value = "GA"
+
+
 def patient_never_picks_up(w):
     w.patient[:] = [no_answer()] * 20
 
 
 DRILLS = [None, chart_lacks_need, pcp_promises_but_never_faxes, pcp_silent_after_day_1,
-          pcp_silent_after_wrong_fax, no_supplier_answers, patient_never_picks_up]
+          pcp_silent_after_wrong_fax, no_supplier_answers, supplier_bills_ga_not_kx,
+          patient_never_picks_up]
 
 if __name__ == "__main__":
     for change in DRILLS:
