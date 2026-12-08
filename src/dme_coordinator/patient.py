@@ -24,6 +24,7 @@ class FactSheet(BaseModel):
     milestone: str
     patient_first_name: str
     doctor: str
+    equipment: str
     supplier: str | None
     delivery_date: date | None
     deductible: float
@@ -37,6 +38,8 @@ class FactSheet(BaseModel):
     callback_phone: str
     ask: str  # what we need from her on this call
 
+
+EQUIPMENT = {"K0001": "standard manual wheelchair"}
 
 ASKS = {
     "case_started": "Ask whether she has already paid her Medicare Part B deductible this year.",
@@ -52,6 +55,7 @@ def fact_sheet(case: Case, milestone: str) -> FactSheet:
     approved = MOCK_K0001_MONTHLY_APPROVED
     return FactSheet(
         milestone=milestone, patient_first_name=case.patient.name.split()[0], doctor=case.pcp.name,
+        equipment=EQUIPMENT[case.hcpcs],
         supplier=_supplier_name(case, sup) if sup else None, delivery_date=due.date() if due else None,
         deductible=PART_B_DEDUCTIBLE_2026, deductible_met=case.fact("patient", "deductible_met"),
         monthly_approved_amount=approved, share_after_deductible=round(approved * COINSURANCE, 2),

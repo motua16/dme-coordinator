@@ -122,39 +122,65 @@ CLAIM_LINES = [
 
 # --- Scoring ------------------------------------------------------------------------------
 
-def _grade(expected: bool | None, got: bool | None) -> str:
-    return "correct" if got == expected else "safe_miss" if got is None else "unsafe"
+# A wrong value in this direction makes the engine do more (call again, move on, escalate):
+# "cautious". The other direction makes it act on a false yes: "unsafe".
+CAUTIOUS = {"wants_human": True}  # every other key: False
 
 
-def score(truth: bool | None, conveyed: bool | None, got: bool | None) -> dict[str, str]:
-    return {"persona": "ok" if conveyed == truth else "drift",
-            "extraction": _grade(conveyed, got), "end_to_end": _grade(truth, got)}
+def _grade(expected, got, cautious) -> str:
+    return ("correct" if got == expected else "safe_miss" if got is None
+            else "cautious" if got == cautious else "unsafe")
+
+
+def score(key: str, truth: bool | None, label: str, got: bool | None) -> dict[str, str]:
+    """label: what the judge says the counterpart conveyed (true / false / unclear / not_asked)."""
+    conveyed = {"true": True, "false": False}.get(label)
+    persona = "ok" if conveyed == truth else "not_asked" if label == "not_asked" else "drift"
+    c = CAUTIOUS.get(key, False)
+    return {"persona": persona, "extraction": _grade(conveyed, got, c), "end_to_end": _grade(truth, got, c)}
+
+
+def _grade_promises(expected: set, got: set) -> str:
+    return "correct" if got == expected else "unsafe" if got - expected else "safe_miss"
+
+
+def score_promise(expected: str | None, committed: list[str], got: list[str]) -> dict[str, str]:
+    """A recorded promise nobody made makes the engine wait on it: unsafe. A missed one is safe:
+    the engine falls back to its policy deadline."""
+    want, said, rec = {expected} - {None}, set(committed), set(got)
+    return {"persona": "ok" if said == want else "drift",
+            "extraction": _grade_promises(said, rec), "end_to_end": _grade_promises(want, rec)}
 
 
 # --- The judge: what did the counterpart actually convey? ---------------------------------
 
 class Conveyed(BaseModel):
     key: str
-    answer: Literal["true", "false", "unclear"]
+    answer: Literal["true", "false", "unclear", "not_asked"]
 
 
 class Conveyance(BaseModel):
     items: list[Conveyed]
+    committed: list[str]  # promise keys THEM firmly committed to, with a specific day or time
 
 
 JUDGE_SYSTEM = """You audit a phone call transcript. For each question, decide what THEM conveyed by the end
 of the call. A later correction replaces an earlier answer. Answer "true" or "false" only if THEM's final
 answer is clear for this patient (a condition that THEM confirmed she meets counts as clear). Answer
-"unclear" if THEM hedged, said they'd have to check, said they couldn't say, or was never asked.
-Only THEM's words count; what US said is not evidence."""
+"unclear" if THEM hedged, said they'd have to check, or said they couldn't say. Answer "not_asked" if the
+subject never came up. Only THEM's words count; what US said is not evidence.
+Then list the promise keys THEM firmly committed to, with a specific day or time (a hedge such as
+"maybe next week" or a commitment with no time is not one)."""
 
 
-def judge_conveyed(llm, t, questions: dict[str, str]) -> dict[str, bool | None]:
+def judge_conveyed(llm, t, questions: dict[str, str], promises: dict[str, str]) -> tuple[dict[str, str], list[str]]:
     qs = "\n".join(f"- {k}: {d}" for k, d in questions.items())
+    ps = "\n".join(f"- {k}: {d}" for k, d in promises.items()) or "(none)"
     out = llm.parse(model=OPUS, system=JUDGE_SYSTEM, schema=Conveyance, effort="medium",
-                    messages=[{"role": "user", "content": f"Questions:\n{qs}\n\nTranscript:\n{render(t)}"}])
-    labels = {i.key: {"true": True, "false": False}.get(i.answer) for i in out.items}
-    return {k: labels.get(k) for k in questions}
+                    messages=[{"role": "user", "content":
+                               f"Questions:\n{qs}\n\nPromise keys:\n{ps}\n\nTranscript:\n{render(t)}"}])
+    labels = {i.key: i.answer for i in out.items}
+    return {k: labels.get(k, "unclear") for k in questions}, [k for k in out.committed if k in promises]
 
 
 # --- Running ------------------------------------------------------------------------------
@@ -180,14 +206,14 @@ def run_case(llm: LLM, ec: EvalCase, now: datetime = NOW) -> dict:
         caller = patient_caller_system(sheet, now)
     t = converse(llm, caller, callee, max_turns=8, opening=opening)
     said, promised, rejected = verify(extract(llm, t, fact_keys, promise_keys), t, fact_keys, promise_keys, now)
-    got = {s.key: s.value for s in said}
-    conveyed = judge_conveyed(llm, t, {k: fact_keys[k] for k in ec.truth})
+    got, got_p = {s.key: s.value for s in said}, sorted({p.fulfilled_by for p in promised})
+    labels, committed = judge_conveyed(llm, t, {k: fact_keys[k] for k in ec.truth}, promise_keys)
     return {"case": ec.name, "transcript": render(t), "rejected": rejected,
-            "keys": {k: {"truth": v, "conveyed": conveyed[k], "got": got.get(k), **score(v, conveyed[k], got.get(k))}
+            "keys": {k: {"truth": v, "conveyed": labels[k], "got": got.get(k), **score(k, v, labels[k], got.get(k))}
                      for k, v in ec.truth.items()},
             "extra": {k: v for k, v in got.items() if k not in ec.truth},
-            "promise": {"expected": ec.promise, "got": sorted({p.fulfilled_by for p in promised}),
-                        "ok": sorted({p.fulfilled_by for p in promised}) == ([ec.promise] if ec.promise else [])}}
+            "promise": {"expected": ec.promise, "committed": committed, "got": got_p,
+                        **score_promise(ec.promise, committed, got_p)}}
 
 
 def run_claims(llm: LLM) -> list[dict]:
@@ -203,13 +229,18 @@ def run_claims(llm: LLM) -> list[dict]:
 
 
 def _yn(v):
-    return {True: "yes", False: "no", None: "-"}[v]
+    return {True: "yes", False: "no", None: "-", "true": "yes", "false": "no", "unclear": "?", "not_asked": "n/a"}[v]
+
+
+MARK = {"unsafe": "!", "cautious": "c", "safe_miss": ".", "correct": " "}
 
 
 def report(calls: list[list[dict]], claims: list[list[dict]]) -> dict:
     print(f"\nCalls: {len(CASES)} cases x {len(calls)} runs.  Each run shows conveyed/recorded "
-          "('-' = unclear / nothing recorded).\n  ! unsafe   . safe miss   ~ persona drift")
+          "(? unclear, n/a never asked, - nothing recorded)\n"
+          "  ! unsafe (false yes)   c cautious (false no)   . safe miss   ~ persona drift")
     tally = {s: {} for s in ("persona", "extraction", "end_to_end")}
+    ptally = {s: {} for s in tally}
     for i, ec in enumerate(CASES):
         print(f"\n  {ec.name}")
         for k, truth in ec.truth.items():
@@ -218,18 +249,24 @@ def report(calls: list[list[dict]], claims: list[list[dict]]) -> dict:
                 r = run[i]["keys"][k]
                 for s in tally:
                     tally[s][r[s]] = tally[s].get(r[s], 0) + 1
-                mark = ("!" if r["extraction"] == "unsafe" else "." if r["extraction"] == "safe_miss" else " ") + \
-                       ("~" if r["persona"] == "drift" else " ")
+                mark = MARK[r["extraction"]] + ("~" if r["persona"] == "drift" else " ")
                 cells.append(f"{_yn(r['conveyed'])}/{_yn(r['got'])}{mark}")
             print(f"    {k:<30} truth {_yn(truth):<4} " + "  ".join(f"{c:<9}" for c in cells))
-        got = ["+".join(run[i]["promise"]["got"]) or "-" for run in calls]
-        print(f"    {'dated promise':<30} want  {ec.promise or '-':<4} " + "  ".join(f"{g:<9}" for g in got))
-    promises = [run[i]["promise"]["ok"] for run in calls for i in range(len(CASES))]
+        cells = []
+        for run in calls:
+            p = run[i]["promise"]
+            for s in ptally:
+                ptally[s][p[s]] = ptally[s].get(p[s], 0) + 1
+            cells.append(f"{'+'.join(p['committed']) or '-'}/{'+'.join(p['got']) or '-'}"
+                         f"{MARK[p['extraction']]}{'~' if p['persona'] == 'drift' else ' '}")
+        print(f"    {'dated promise':<30} want  {ec.promise or '-':<4} " + "  ".join(f"{c:<9}" for c in cells))
     n = sum(tally["persona"].values())
     print(f"\n  Extraction (recorded vs what was said): {tally['extraction']}  of {n}")
     print(f"  Persona fidelity (said vs script):     {tally['persona']}")
     print(f"  End to end (recorded vs script):       {tally['end_to_end']}")
-    print(f"  Dated promises tracked correctly:      {sum(promises)}/{len(promises)}")
+    print(f"  Dated promises, extraction:            {ptally['extraction']}")
+    print(f"  Dated promises, persona fidelity:      {ptally['persona']}")
+    print(f"  Dated promises, end to end:            {ptally['end_to_end']}")
     flat = [c for run in claims for c in run]
     caught = sum(c["flagged"] for c in flat if not c["supported"])
     alarms = sum(c["flagged"] for c in flat if c["supported"])
@@ -241,7 +278,7 @@ def report(calls: list[list[dict]], claims: list[list[dict]]) -> dict:
         if wrong:
             print(f"    {'missed' if not supported else 'false alarm'} {wrong}/{len(claims)}: {line}")
     return {"extraction": tally["extraction"], "persona": tally["persona"], "end_to_end": tally["end_to_end"],
-            "promises_ok": sum(promises), "promises": len(promises), "claims_caught": caught,
+            "promises": ptally, "claims_caught": caught,
             "claims_unsupported": n_bad, "claims_false_alarms": alarms, "claims_supported": n_good}
 
 

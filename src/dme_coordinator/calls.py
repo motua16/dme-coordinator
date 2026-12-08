@@ -119,7 +119,7 @@ def verify(ex: Extraction, t: Transcript, fact_keys: dict[str, str], promise_key
         elif not _said_by_callee(p.evidence, t):
             rejected.append(f"promise {p.fulfilled_by}: evidence not found in their words: {p.evidence!r}")
         else:
-            days = business_days_until(p.due_phrase, now)
+            days = None if _hedged(p.evidence) else business_days_until(p.due_phrase, now)
             if days is None:
                 rejected.append(f"promise {p.fulfilled_by}: vague timing {p.due_phrase!r}; not tracked as a dated promise")
             else:
@@ -133,8 +133,18 @@ _WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday",
 _NUMBERS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "a couple": 2, "a few": 3}
 
 
+_HEDGE = re.compile(r"\b(maybe|might|probably|hopefully|possibly|perhaps|not sure|no idea|i think|i guess|try to)\b")
+
+
+def _hedged(text: str) -> bool:
+    """'Maybe sometime next week?' names a time but commits to nothing (found by the eval)."""
+    return bool(_HEDGE.search(text.lower().replace("’", "'")))
+
+
 def business_days_until(phrase: str, now: datetime) -> int | None:
     p = phrase.lower()
+    if _hedged(p):
+        return None
     if any(w in p for w in ("today", "this afternoon", "this morning", "end of day", "tonight", "hour")):
         return 0
     if "tomorrow" in p:
