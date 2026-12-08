@@ -1,7 +1,7 @@
 """Run Eleanor's case and print what happened, in simulated time.
 
     uv run dme-coordinator                    # scripted world: no LLM, no key
-    uv run dme-coordinator --llm              # supplier + PCP calls are real Claude conversations
+    uv run dme-coordinator --llm              # every answered call is a real Claude conversation
     uv run dme-coordinator --llm --replay     # same, from the recorded cache: no API calls, no key
     uv run dme-coordinator --llm --transcripts
 """
@@ -67,7 +67,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--days", type=int, default=30, help="simulated days to run")
     ap.add_argument("--out", type=Path, default=Path("runs/case.json"), help="where to write the final case state")
-    ap.add_argument("--llm", action="store_true", help="supplier and PCP calls are real Claude conversations")
+    ap.add_argument("--llm", action="store_true", help="every answered call (suppliers, PCP office, patient) is a real Claude conversation")
     ap.add_argument("--replay", action="store_true", help="with --llm: use recorded responses only, no API calls")
     ap.add_argument("--live", action="store_true", help="with --llm: ignore the cache, call Claude fresh")
     ap.add_argument("--transcripts", action="store_true", help="print call transcripts")

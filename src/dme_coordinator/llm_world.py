@@ -1,4 +1,4 @@
-"""A world where supplier and PCP calls are real conversations with Claude.
+"""A world where every answered call (suppliers, PCP office, patient) is a real conversation with Claude.
 
 The scripted world stays the ground truth: who picks up, what each person knows, what
 they will promise, what happens later (faxes, deliveries). For every answered call a
