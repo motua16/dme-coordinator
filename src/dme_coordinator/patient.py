@@ -13,7 +13,7 @@ from datetime import date
 
 from pydantic import BaseModel
 
-from .engine import _supplier_name, selected
+from .engine import _supplier_name, cost_line, selected
 from .intake import CARE_TEAM_PHONE
 from .llm import SONNET
 from .models import Case
@@ -33,6 +33,7 @@ class FactSheet(BaseModel):
     first_month_low: float  # if the deductible is already met
     first_month_high: float  # if none of the deductible is met
     coinsurance_percent: int
+    what_she_pays: str  # written by code, correct for her deductible status; the AI must not improvise this
     callback_phone: str
     ask: str  # what we need from her on this call
 
@@ -55,7 +56,8 @@ def fact_sheet(case: Case, milestone: str) -> FactSheet:
         deductible=PART_B_DEDUCTIBLE_2026, deductible_met=case.fact("patient", "deductible_met"),
         monthly_approved_amount=approved, share_after_deductible=round(approved * COINSURANCE, 2),
         first_month_low=first_month_cost(approved, 0), first_month_high=first_month_cost(approved, PART_B_DEDUCTIBLE_2026),
-        coinsurance_percent=int(COINSURANCE * 100), callback_phone=CARE_TEAM_PHONE, ask=ASKS[milestone],
+        coinsurance_percent=int(COINSURANCE * 100), what_she_pays=cost_line(case),
+        callback_phone=CARE_TEAM_PHONE, ask=ASKS[milestone],
     )
 
 
@@ -113,7 +115,9 @@ def check_draft(text: str, s: FactSheet) -> list[str]:
 # --- The draft (LLM), checked, with a deterministic fallback ---------------------------
 
 DRAFT_SYSTEM = """You write the first thing a care coordinator says when calling a 72-year-old patient.
-Use only the facts in the fact sheet. Plain, warm words; short sentences; no insurance jargon
+You call from her care team; the care team (not her doctor) arranges the supplier.
+Use only the facts in the fact sheet. For cost, say what "what_she_pays" says, in plain words,
+without adding your own conclusions about later months. Plain, warm words; short sentences; no insurance jargon
 (say "the supplier", not "DME"; explain the deductible simply if you mention it). Write amounts with
 digits and a dollar sign, dates as "December 22". Do not invent numbers, dates or phone numbers.
 Start by saying you're an automated assistant from her care team. At most 70 words.

@@ -161,6 +161,8 @@ def delivered_state(case, received):
     case.now = datetime(2026, 12, 22, 14, 10)
     case.learn(LINCOLN, "delivered", True, source="delivery_report:1")
     case.learn("case", "claim_ok", True, source="rules")
+    case.learn("pcp", "order_valid", True, source="rules")  # a delivered case has a valid order
+    case.learn(LINCOLN, "order_sent", True, source="system")
     for m in ("case_started", "supplier_found", "delivery_scheduled", "delivered"):
         case.learn("patient", f"told_{m}", True if m == "case_started" else LINCOLN, source="call")
     if received is not None:

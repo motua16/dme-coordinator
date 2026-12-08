@@ -112,6 +112,9 @@ def next_actions(case: Case) -> list[Action]:
     # The patient asked for a person, or is still confused about cost after it was explained.
     if case.fact("patient", "wants_human"):
         return [Action("escalate", "patient", "patient asked to speak with a person", rule="OPS.patient_requested_human")]
+    if case.fact("patient", "received_equipment") is False:
+        return [Action("escalate", "patient", "supplier reports delivery, but the patient says it hasn't arrived",
+                       rule="OPS.delivery_disputed")]
     if case.fact("patient", "understands_cost") is False:
         return [Action("escalate", "patient", "patient still confused about what she owes after an explanation",
                        rule="OPS.patient_confused_about_cost")]
@@ -355,8 +358,9 @@ def cost_line(case: Case) -> str:
     if met is False:
         return (f"Until your ${PART_B_DEDUCTIBLE_2026:.0f} Part B deductible is met you pay Medicare's approved "
                 f"amount, about ${high:.2f} a month; after that about ${low:.2f} a month.")
-    return (f"Your share for the first month should be between ${low:.2f} and ${high:.2f}, depending on whether "
-            f"you've met your ${PART_B_DEDUCTIBLE_2026:.0f} Part B deductible this year.")
+    return (f"Until your ${PART_B_DEDUCTIBLE_2026:.0f} Part B deductible is met, you pay Medicare's approved amount, "
+            f"about ${high:.2f} a month; once it's met, about ${low:.2f} a month. If you've already met it this year, "
+            f"it's about ${low:.2f} a month from the start.")
 
 
 def patient_message(case: Case, milestone: str) -> str:

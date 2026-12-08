@@ -44,7 +44,8 @@ PATIENT_FACTS = {
     "delivery_window_confirmed": "she confirmed (true) or said no one can be (false) home on the delivery day",
     "understands_cost": "by the end of the call she says she understands (true) or still doesn't understand (false) "
                         "what she will pay",
-    "wants_human": "she asked to speak with a real person (true)",
+    "wants_human": "she asked for, or accepted, a call back or conversation with a real person (true)",
+    "received_equipment": "she says the wheelchair arrived (true) or that it has not arrived (false)",
 }
 KEYS = {  # purpose -> (fact keys, promise keys)
     "screen": (SUPPLIER_FACTS, {q: f"call back with an answer about {q}" for q in SUPPLIER_QUESTIONS}),
@@ -78,6 +79,8 @@ TRUTH = {  # how a persona is told each scripted fact: (if true, if false)
                          "clearly, you say you understand.",
                          "You stay confused about what you'll owe however it's explained, and say you don't understand."),
     "wants_human": ("You'd rather talk to a real person, and you ask for one.", "You're fine talking to the assistant."),
+    "received_equipment": ("The wheelchair was delivered earlier today, and it fits fine.",
+                           "The wheelchair has not arrived."),
 }
 
 
@@ -123,9 +126,11 @@ message with [END CALL]. Our callback number is {CALLBACK_PHONE}."""
 
 PATIENT_CALLER_RULES = """You are an automated assistant from Eleanor Martinez's care team, calling Eleanor herself.
 Speak plainly and warmly: short sentences, one idea at a time, no insurance jargon.
-Use only the facts and numbers in the fact sheet. If she asks something the fact sheet doesn't cover,
-say someone from the care team will call her back about it. If she's confused about cost, explain it
-again simply, using the fact sheet's numbers. When you have her answer, or she wants to go, say goodbye
+The care team (not her doctor) arranges the supplier. Use only the facts and numbers in the fact sheet.
+For cost, say what "what_she_pays" says, in plain words; never add your own conclusions about later months.
+If she's confused about cost, explain that same sentence again, more simply.
+Never promise that a person will call her back. If she asks for a person, or for help the fact sheet
+doesn't cover, say you'll pass her request to the care team. When you have her answer, or she wants to go, say goodbye
 and end that message with [END CALL]."""
 
 

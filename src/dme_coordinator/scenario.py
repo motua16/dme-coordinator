@@ -176,6 +176,6 @@ def eleanor_world() -> ScriptedWorld:
             no_answer(), no_answer(),  # quiet again
             answer(said={"understands_cost": (True, "Okay, that makes sense.")}),  # told about Lincoln Park
             answer(said={"delivery_window_confirmed": (True, "Yes, my daughter will be here Tuesday.")}),
-            answer(),  # told it was delivered
+            answer(said={"received_equipment": (True, "Yes, it came this afternoon.")}),
         ],
     )
