@@ -158,7 +158,7 @@ def test_ga_or_gz_on_a_covered_claim_is_blocked(case):
 
 
 def test_ga_or_gz_without_confirmed_coverage_is_escalated_not_billed(case):
-    # decision 3: escalate rather than bill GA/GZ when coverage isn't confirmed
+    # escalate rather than bill GA/GZ when coverage isn't confirmed: a person decides
     assert [p.rule for p in check_claim(case, S, good_order(), "K0001", "GA")] == ["R3.2"]
 
 

@@ -135,7 +135,7 @@ def run_with_patient(patient_answers):
     return case
 
 
-# Changed (stated reason): by the user's decision these escalations queue a human task and the
+# Changed (stated reason): by a business decision these escalations queue a human task and the
 # case keeps going, so the run can produce later escalations too; check the first one and that it didn't stop.
 
 def _first_task(case):

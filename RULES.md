@@ -94,7 +94,7 @@ These are business rules for working the case, not Medicare rules. Their values 
 
 Rules marked (task) queue a task for a person and the case keeps going: a patient's question
 shouldn't stop supplier and doctor work overnight. Every other rule stops the case. The case is
-never marked done while a task is open. (Decision made with the user, step 6.)
+never marked done while a task is open. (A business decision, not a Medicare rule.)
 
 | Rule | Trigger |
 |---|---|

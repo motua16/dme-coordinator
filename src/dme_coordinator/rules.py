@@ -123,7 +123,7 @@ def supplier_verdict(case: Case, supplier: str) -> tuple[str, list[str]]:
 def claim_modifier(case: Case, supplier: str) -> str | None:
     """KX only when the coverage criteria are documented (R2, confirmed by the PCP's office)
     and the supplier has done the home assessment (R5.1 = criterion C). Otherwise None:
-    the system blocks and escalates rather than billing GA/GZ (decision 3)."""
+    the system blocks and escalates rather than billing GA/GZ: that's a person's call."""
     if case.fact("pcp", "coverage_criteria_documented") and case.fact(supplier, "home_assessment_done"):
         return "KX"
     return None
@@ -139,7 +139,7 @@ def check_claim(case: Case, supplier: str, order: WrittenOrder, claim_hcpcs: str
         problems.append(Problem(rule="R3.4", message="Claim line has no KX/GA/GY/GZ modifier"))
     elif modifier == "KX" and claim_modifier(case, supplier) != "KX":
         problems.append(Problem(rule="R3.1", message="KX not justified: coverage or home assessment not confirmed"))
-    elif modifier != "KX":  # GA/GZ/GY say "not covered": the patient could be billed in full (decision 3)
+    elif modifier != "KX":  # GA/GZ/GY say "not covered": the patient could be billed in full, so a person decides
         problems.append(Problem(rule="R3.2", message=f"Claim billed {modifier}, not KX: a person must review"))
     return problems
 

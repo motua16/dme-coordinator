@@ -116,7 +116,7 @@ def next_actions(case: Case) -> list[Action]:
     if case.fact("patient", "received_equipment") is False:
         return [Action("escalate", "patient", "supplier reports delivery, but the patient says it hasn't arrived",
                        rule="OPS.delivery_disputed")]
-    # Patient-side needs queue a task for a person; coordination keeps going (user decision).
+    # Patient-side needs queue a task for a person; coordination keeps going (a business decision).
     # One task per call she asked on: a question on a later call must not fold into an earlier task.
     asked = next((f for f in reversed(case.facts) if f.subject == "patient" and f.key == "wants_human"), None)
     if asked and asked.value and not any(e.context.get("source") == asked.source for e in case.open_tasks):
