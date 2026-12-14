@@ -5,8 +5,7 @@ Part B) from intake to delivery. It calls suppliers, chases and checks the docto
 hands off to a supplier, keeps Eleanor informed, and checks the claim. It comes back to a person
 only under a written rule ([RULES.md](RULES.md)).
 
-The design and its reasons are in [WRITEUP.md](WRITEUP.md). What happened while building it is in
-[SUBMISSION.md](SUBMISSION.md).
+The design and its reasons are in [WRITEUP.md](WRITEUP.md).
 
 ## Run the demo
 

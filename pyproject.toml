@@ -3,7 +3,7 @@ name = "dme-coordinator"
 version = "0.1.0"
 description = "Automated DME (Medicare wheelchair) case coordination prototype"
 authors = [
-    { name = "motua16", email = "shubhamgupta16novv@gmail.com" }
+    { name = "motua16" }
 ]
 requires-python = ">=3.11"
 dependencies = [
