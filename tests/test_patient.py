@@ -223,6 +223,19 @@ def test_patient_question_is_queued_once_and_work_continues():
     assert "escalate" not in [a.name for a in next_actions(case)]  # one task, not one per step
 
 
+def test_a_question_on_a_later_call_gets_its_own_task():
+    # Claude run, Fri 15:40: she asked "will someone need to be home?" and the caller passed it on, but
+    # one task per case meant it was folded into Wednesday's task and nothing tracked it
+    case = eleanor_case(datetime(2026, 12, 9, 10))
+    case.learn("patient", "wants_human", True, source="call:6")
+    execute(case, None, next(a for a in next_actions(case) if a.name == "escalate"))
+    case.learn("patient", "wants_human", True, source="call:19")
+    tasks = [a for a in next_actions(case) if a.name == "escalate"]
+    assert [a.rule for a in tasks] == ["OPS.patient_requested_human"]
+    execute(case, None, tasks[0])
+    assert [e.context.get("source") for e in case.open_tasks] == ["call:6", "call:19"]  # each names its call
+
+
 def test_blocking_escalations_still_stop_the_case():
     case = eleanor_case(datetime(2026, 12, 9, 10))
     case.escalate("chart lacks coverage criteria", "R2")
