@@ -26,6 +26,19 @@ def test_timeline_flag_shows_every_event(monkeypatch, capsys, tmp_path):
     assert "promise_missed" in out and "RESULT  Done" in out
 
 
+def test_scripted_run_offers_only_flags_that_work_without_llm(monkeypatch, capsys, tmp_path):
+    out = run_cli(coordinator_main, monkeypatch, capsys, "--out", str(tmp_path / "case.json"))
+    more = next(line for line in out.splitlines() if line.startswith("More"))
+    assert "--timeline" in more and "--transcripts" not in more and "--extraction" not in more
+    assert "--llm --replay" in out  # points to where call text and the AI check live
+
+
+def test_llm_only_flags_without_llm_say_so(monkeypatch, capsys, tmp_path):
+    out = run_cli(coordinator_main, monkeypatch, capsys, "--transcripts", "--extraction",
+                  "--out", str(tmp_path / "case.json"))
+    assert "only with --llm" in out
+
+
 def test_llm_replay_summary_shows_tasks_and_the_ai_check(monkeypatch, capsys, tmp_path):
     out = run_cli(coordinator_main, monkeypatch, capsys, "--llm", "--replay", "--out", str(tmp_path / "case.json"))
     assert out.count("Task for a person") == 2
