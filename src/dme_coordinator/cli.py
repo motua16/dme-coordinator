@@ -2,9 +2,7 @@
 
     uv run dme-coordinator                    # scripted world: no LLM, no key
     uv run dme-coordinator --llm --replay     # every answered call is a Claude conversation, from the recorded cache
-    uv run dme-coordinator --timeline         # every event, not just the key moments
-    uv run dme-coordinator --llm --replay --transcripts   # every event plus each call's text
-    uv run dme-coordinator --llm --replay --extraction    # what the AI wrote down vs the script, per call
+    add --details to either for everything behind the summary
 """
 
 import argparse
@@ -179,9 +177,12 @@ def main() -> None:
     ap.add_argument("--llm", action="store_true", help="every answered call (suppliers, PCP office, patient) is a real Claude conversation")
     ap.add_argument("--replay", action="store_true", help="with --llm: use recorded responses only, no API calls")
     ap.add_argument("--live", action="store_true", help="with --llm: ignore the cache, call Claude fresh")
-    ap.add_argument("--timeline", action="store_true", help="print every event, not just the key moments")
-    ap.add_argument("--transcripts", action="store_true", help="print every event plus each call's text")
-    ap.add_argument("--extraction", action="store_true", help="with --llm: what the AI wrote down vs the script, per call")
+    ap.add_argument("--details", action="store_true", help="everything behind the summary: every event, and with "
+                    "--llm each call's text and what the AI wrote down vs the script")
+    # Older, finer-grained flags: still accepted, not advertised (--details covers them).
+    ap.add_argument("--timeline", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--transcripts", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--extraction", action="store_true", help=argparse.SUPPRESS)
     args = ap.parse_args()
 
     case = eleanor_case(now=START)
@@ -201,6 +202,9 @@ def main() -> None:
     if not llm and (args.transcripts or args.extraction):
         print("Note: call text and the AI check exist only with --llm (try --llm --replay). "
               "Showing every event instead.\n")
+    if args.details:
+        args.timeline = True
+        args.transcripts = args.extraction = bool(llm)
     if args.timeline or args.transcripts:
         print_timeline(case, args.transcripts)
     else:
@@ -215,8 +219,8 @@ def main() -> None:
             print_extraction_check(world)
             for model, u in llm.usage.items():
                 print(f"  {model}: {u['calls']} API calls, {u['cached']} from cache, {u['in']} in / {u['out']} out tokens")
-    more = (["--timeline  every event", "--transcripts  call text", "--extraction  AI vs script"] if llm else
-            ["--timeline  every event", "--llm --replay  the same case with real AI conversations, no key"])
+    more = (["--details  every event, each call's text, and what the AI wrote down vs the script"] if llm else
+            ["--details  every event", "--llm --replay  the same case with real AI conversations, no key"])
     print("More    " + "  ·  ".join(more))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(case.model_dump(mode="json"), indent=2))

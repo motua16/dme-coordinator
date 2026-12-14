@@ -31,14 +31,9 @@ uv run python scripts/drills.py
 uv run pytest -q
 ```
 
-Each command prints a short summary. For more detail:
-
-| Add | To see |
-|---|---|
-| `--timeline` | every event, not just the key moments |
-| `--transcripts` | every event plus the text of each call (with `--llm`) |
-| `--extraction` | what the AI wrote down after each call vs the script (with `--llm`) |
-| `--details` | every eval case and score (with `dme-eval`) |
+Each command prints a short summary. Add `--details` to any of them for everything behind it: every
+event; with `--llm`, also each call's text and what the AI wrote down vs the script; for the eval,
+every case and score.
 
 In the summaries, ✔ is progress, ✖ is a problem the system caught, ● is a task queued for a person
 while the case keeps going, and ■ means the case stopped for a person.
@@ -72,7 +67,7 @@ Each call in `--llm` mode is a real conversation. Sonnet places the call, and Ha
 receptionist, the office or Eleanor from the scripted truth. Sonnet then extracts facts and
 promises, and **code verifies them**: each fact must quote the other person's words, and each
 deadline is computed by code. The `AI` line at the end says how many calls were read exactly as
-scripted; `--extraction` shows each call's differences (the 2 in the recorded run are a correct extra
+scripted; `--details` shows each call's differences (the 2 in the recorded run are a correct extra
 fact: Eleanor asked to have a question passed on).
 
 How the runs end:
