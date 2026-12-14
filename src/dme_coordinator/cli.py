@@ -198,6 +198,9 @@ def main() -> None:
     mode = ("Claude run, replayed from the recorded cache (no API key)" if args.replay else
             "Claude run (live API calls)" if args.llm else "scripted run (no AI)")
     print(f"Eleanor's wheelchair · {mode} · simulated {START:%a %b %d %H:%M} → {case.now:%a %b %d %H:%M}\n")
+    if not llm and (args.transcripts or args.extraction):
+        print("Note: call text and the AI check exist only with --llm (try --llm --replay). "
+              "Showing every event instead.\n")
     if args.timeline or args.transcripts:
         print_timeline(case, args.transcripts)
     else:
@@ -212,7 +215,8 @@ def main() -> None:
             print_extraction_check(world)
             for model, u in llm.usage.items():
                 print(f"  {model}: {u['calls']} API calls, {u['cached']} from cache, {u['in']} in / {u['out']} out tokens")
-    more = ["--timeline  every event", "--transcripts  call text"] + (["--extraction  AI vs script"] if llm else [])
+    more = (["--timeline  every event", "--transcripts  call text", "--extraction  AI vs script"] if llm else
+            ["--timeline  every event", "--llm --replay  the same case with real AI conversations, no key"])
     print("More    " + "  ·  ".join(more))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(case.model_dump(mode="json"), indent=2))
