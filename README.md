@@ -28,7 +28,7 @@ uv run dme-eval --replay
 # 4. Failure drills: break one party (silent doctor's office, no supplier, ...) and see where the case stops
 uv run python scripts/drills.py
 
-# Tests (120), no key needed
+# Tests (121), no key needed
 uv run pytest -q
 ```
 
@@ -36,7 +36,7 @@ To make fresh Claude calls, put a key in `.env` (`cp .env.example .env`). Then:
 
 ```bash
 uv run dme-coordinator --llm          # uses the cache where the request is identical; calls Claude otherwise
-uv run dme-coordinator --llm --live   # ignores the cache: new conversations, about $0.10
+uv run dme-coordinator --llm --live   # ignores the cache: new conversations, about $0.25
 ```
 
 A live run is a new sample. The simulated people may phrase things differently, so the path can
@@ -65,9 +65,9 @@ truth.
 
 How the runs end:
 - **Scripted run:** `Status: done`. Delivered, claim checked (K0001 + KX), Eleanor informed.
-- **LLM run:** delivered and checked as well, but it ends `needs_human`. On Wednesday, Eleanor
-  asked a question only a person can answer. That question was queued as a task, the case kept
-  going, and a case is never marked done while a task is open.
+- **LLM run:** delivered and checked as well, but it ends `needs_human`. On Wednesday and again on
+  Friday, Eleanor asked a question only a person can answer. Each was queued as its own task, naming
+  the call it came from; the case kept going, and a case is never marked done while a task is open.
 
 The full case state (every fact with its source and quote, every promise, every event) is written
 to `runs/case.json` or `runs/llm_case.json`.

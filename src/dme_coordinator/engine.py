@@ -47,6 +47,7 @@ class Action(NamedTuple):
     reason: str = ""
     ref: int | None = None  # the missed commitment this action responds to
     rule: str = ""  # escalations cite the rule that requires a human
+    source: str = ""  # tasks: the call that raised it, so a person can find the transcript
 
     @property
     def is_call(self) -> bool:
@@ -116,9 +117,11 @@ def next_actions(case: Case) -> list[Action]:
         return [Action("escalate", "patient", "supplier reports delivery, but the patient says it hasn't arrived",
                        rule="OPS.delivery_disputed")]
     # Patient-side needs queue a task for a person; coordination keeps going (user decision).
-    if case.fact("patient", "wants_human") and not case.has_task("OPS.patient_requested_human"):
+    # One task per call she asked on: a question on a later call must not fold into an earlier task.
+    asked = next((f for f in reversed(case.facts) if f.subject == "patient" and f.key == "wants_human"), None)
+    if asked and asked.value and not any(e.context.get("source") == asked.source for e in case.open_tasks):
         acts.append(Action("escalate", "patient", "patient asked for a person, or has a question for the care team",
-                           rule="OPS.patient_requested_human"))
+                           rule="OPS.patient_requested_human", source=asked.source))
     if case.fact("patient", "understands_cost") is False and not case.has_task("OPS.patient_confused_about_cost"):
         acts.append(Action("escalate", "patient", "patient still confused about what she owes after an explanation",
                            rule="OPS.patient_confused_about_cost"))
@@ -247,7 +250,8 @@ def execute(case: Case, world: World, a: Action) -> None:
     case.log("action", f"{a.name} {a.target}: {a.reason}", name=a.name, target=a.target)
     if a.name == "escalate":
         _mark_handled(case, a.ref)
-        case.escalate(a.reason, a.rule, blocking=a.rule not in QUEUED, party=a.target)
+        extra = {"source": a.source} if a.source else {}
+        case.escalate(a.reason, a.rule, blocking=a.rule not in QUEUED, party=a.target, **extra)
     elif a.name == "acknowledge_miss":
         _mark_handled(case, a.ref)
     elif a.name == "drop_supplier":

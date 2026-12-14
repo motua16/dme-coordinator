@@ -65,11 +65,11 @@ jump the simulated clock to the next deadline, retry or event
   simulated people, Opus 5.5 as an independent judge.
 - **Record/replay cache** keyed by request hash. These models take no sampling parameters, so the
   cache is what makes runs reproducible and lets reviewers replay with no key. A fresh run of the
-  case costs about $0.10; the whole build, under $3.
+  case costs about $0.25; the whole build, under $3.
 - **Eval:** 12 adversarial calls ("maybe Friday", a misheard ZIP, "billing will check", a patient
   who stays confused…) × 3 runs. An Opus judge, shown only the transcript, labels what was actually
   said. That separates "the simulation drifted" from "we recorded it wrong", and grades direction:
-  a false "no" costs a call; a false "yes" is unsafe. It found 8 real problems. Final: **0 unsafe of
+  a false "no" costs a call; a false "yes" is unsafe. It found 6 real problems. Final: **0 unsafe of
   93 recorded values; 36/36 dated promises; claim review 18/18 caught, 0/15 false alarms.**
 
 ## The cut list
