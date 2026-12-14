@@ -50,6 +50,9 @@ DRILLS = [None, chart_lacks_need, pcp_promises_but_never_faxes, pcp_silent_after
           patient_never_picks_up]
 
 if __name__ == "__main__":
+    print("Each line breaks one party in the demo story on purpose. The case should stop for a person,\n"
+          "naming the rule that requires one.\n")
+    print(f"{'what was broken':<30} {'status':<12} where it stopped, and why")
     for change in DRILLS:
         world = eleanor_world()
         if change:

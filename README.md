@@ -19,7 +19,7 @@ uv run dme-coordinator
 
 # 2. The same case where every answered call is a real Claude conversation, replayed from the
 #    recorded responses in cache/. No API key and no API calls; it reproduces the recorded run exactly.
-uv run dme-coordinator --llm --replay --transcripts
+uv run dme-coordinator --llm --replay
 
 # 3. The extraction eval (12 tricky calls x 3 runs, plus claim review), replayed the same way
 uv run dme-eval --replay
@@ -27,9 +27,21 @@ uv run dme-eval --replay
 # 4. Failure drills: break one party (silent doctor's office, no supplier, ...) and see where the case stops
 uv run python scripts/drills.py
 
-# Tests (121), no key needed
+# Tests (126), no key needed
 uv run pytest -q
 ```
+
+Each command prints a short summary. For more detail:
+
+| Add | To see |
+|---|---|
+| `--timeline` | every event, not just the key moments |
+| `--transcripts` | every event plus the text of each call (with `--llm`) |
+| `--extraction` | what the AI wrote down after each call vs the script (with `--llm`) |
+| `--details` | every eval case and score (with `dme-eval`) |
+
+In the summaries, ✔ is progress, ✖ is a problem the system caught, ● is a task queued for a person
+while the case keeps going, and ■ means the case stopped for a person.
 
 To make fresh Claude calls, put a key in `.env` (`cp .env.example .env`). Then:
 
@@ -59,8 +71,9 @@ simulated time, Tue Dec 8 21:00 to Tue Dec 22.
 Each call in `--llm` mode is a real conversation. Sonnet places the call, and Haiku plays the
 receptionist, the office or Eleanor from the scripted truth. Sonnet then extracts facts and
 promises, and **code verifies them**: each fact must quote the other person's words, and each
-deadline is computed by code. At the end the run prints what was extracted next to the scripted
-truth.
+deadline is computed by code. The `AI` line at the end says how many calls were read exactly as
+scripted; `--extraction` shows each call's differences (the 2 in the recorded run are a correct extra
+fact: Eleanor asked to have a question passed on).
 
 How the runs end:
 - **Scripted run:** `Status: done`. Delivered, claim checked (K0001 + KX), Eleanor informed.
@@ -69,7 +82,7 @@ How the runs end:
   the call it came from; the case kept going, and a case is never marked done while a task is open.
 
 The full case state (every fact with its source and quote, every promise, every event) is written
-to `runs/case.json` or `runs/llm_case.json`.
+to `runs/case.json` (choose another file with `--out`).
 
 ## What's mocked, and what's real
 

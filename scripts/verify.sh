@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 uv sync -q
 uv run pytest -q
-uv run dme-coordinator | tail -3
+uv run dme-coordinator | grep -A1 "^RESULT"
 uv run python scripts/drills.py
-uv run dme-coordinator --llm --replay | grep -E "Status|calls extracted|API cost"
-uv run dme-eval --replay | grep -E "Extraction|End to end|promises, extraction|claim review|API cost"
+uv run dme-coordinator --llm --replay | grep -E "^RESULT|^AI "
+uv run dme-eval --replay | grep -E "recorded answers|Unsafe|Dated promises|statements"

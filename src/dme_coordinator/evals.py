@@ -235,14 +235,15 @@ def _yn(v):
 MARK = {"unsafe": "!", "cautious": "c", "safe_miss": ".", "correct": " "}
 
 
-def report(calls: list[list[dict]], claims: list[list[dict]]) -> dict:
-    print(f"\nCalls: {len(CASES)} cases x {len(calls)} runs.  Each run shows conveyed/recorded "
-          "(? unclear, n/a never asked, - nothing recorded)\n"
-          "  ! unsafe (false yes)   c cautious (false no)   . safe miss   ~ persona drift")
+def report(calls: list[list[dict]], claims: list[list[dict]], details: bool = False) -> dict:
+    say = print if details else (lambda *a, **k: None)  # per-case tables only with --details
+    say(f"\nCalls: {len(CASES)} cases x {len(calls)} runs.  Each run shows conveyed/recorded "
+        "(? unclear, n/a never asked, - nothing recorded)\n"
+        "  ! unsafe (false yes)   c cautious (false no)   . safe miss   ~ persona drift")
     tally = {s: {} for s in ("persona", "extraction", "end_to_end")}
     ptally = {s: {} for s in tally}
     for i, ec in enumerate(CASES):
-        print(f"\n  {ec.name}")
+        say(f"\n  {ec.name}")
         for k, truth in ec.truth.items():
             cells = []
             for run in calls:
@@ -251,7 +252,7 @@ def report(calls: list[list[dict]], claims: list[list[dict]]) -> dict:
                     tally[s][r[s]] = tally[s].get(r[s], 0) + 1
                 mark = MARK[r["extraction"]] + ("~" if r["persona"] == "drift" else " ")
                 cells.append(f"{_yn(r['conveyed'])}/{_yn(r['got'])}{mark}")
-            print(f"    {k:<30} truth {_yn(truth):<4} " + "  ".join(f"{c:<9}" for c in cells))
+            say(f"    {k:<30} truth {_yn(truth):<4} " + "  ".join(f"{c:<9}" for c in cells))
         cells = []
         for run in calls:
             p = run[i]["promise"]
@@ -259,24 +260,34 @@ def report(calls: list[list[dict]], claims: list[list[dict]]) -> dict:
                 ptally[s][p[s]] = ptally[s].get(p[s], 0) + 1
             cells.append(f"{'+'.join(p['committed']) or '-'}/{'+'.join(p['got']) or '-'}"
                          f"{MARK[p['extraction']]}{'~' if p['persona'] == 'drift' else ' '}")
-        print(f"    {'dated promise':<30} want  {ec.promise or '-':<4} " + "  ".join(f"{c:<9}" for c in cells))
+        say(f"    {'dated promise':<30} want  {ec.promise or '-':<4} " + "  ".join(f"{c:<9}" for c in cells))
     n = sum(tally["persona"].values())
-    print(f"\n  Extraction (recorded vs what was said): {tally['extraction']}  of {n}")
-    print(f"  Persona fidelity (said vs script):     {tally['persona']}")
-    print(f"  End to end (recorded vs script):       {tally['end_to_end']}")
-    print(f"  Dated promises, extraction:            {ptally['extraction']}")
-    print(f"  Dated promises, persona fidelity:      {ptally['persona']}")
-    print(f"  Dated promises, end to end:            {ptally['end_to_end']}")
+    say(f"\n  Extraction (recorded vs what was said): {tally['extraction']}  of {n}")
+    say(f"  Persona fidelity (said vs script):     {tally['persona']}")
+    say(f"  End to end (recorded vs script):       {tally['end_to_end']}")
+    say(f"  Dated promises, extraction:            {ptally['extraction']}")
+    say(f"  Dated promises, persona fidelity:      {ptally['persona']}")
+    say(f"  Dated promises, end to end:            {ptally['end_to_end']}")
     flat = [c for run in claims for c in run]
     caught = sum(c["flagged"] for c in flat if not c["supported"])
     alarms = sum(c["flagged"] for c in flat if c["supported"])
     n_bad, n_good = sum(not c["supported"] for c in flat), sum(c["supported"] for c in flat)
-    print(f"\nPatient claim review ({len(CLAIM_LINES)} labelled lines x {len(claims)} runs): "
-          f"caught {caught}/{n_bad} unsupported claims, {alarms}/{n_good} false alarms")
+    say(f"\nPatient claim review ({len(CLAIM_LINES)} labelled lines x {len(claims)} runs): "
+        f"caught {caught}/{n_bad} unsupported claims, {alarms}/{n_good} false alarms")
     for j, (line, supported) in enumerate(CLAIM_LINES):
         wrong = sum(not run[j]["ok"] for run in claims)
         if wrong:
-            print(f"    {'missed' if not supported else 'false alarm'} {wrong}/{len(claims)}: {line}")
+            say(f"    {'missed' if not supported else 'false alarm'} {wrong}/{len(claims)}: {line}")
+    ex, pe = tally["extraction"], ptally["extraction"]
+    print(f"\nEval · {len(CASES)} tricky calls × {len(calls)} runs = {n} recorded answers\n")
+    for label, value in [('Unsafe: wrote "yes" when it wasn\'t', ex.get("unsafe", 0)),
+                         ("Correct", ex.get("correct", 0)),
+                         ('Cautious: wrote "no" when it was unclear', ex.get("cautious", 0)),
+                         ("Left blank: the system asks again later", ex.get("safe_miss", 0)),
+                         ("Dated promises read correctly", f"{pe.get('correct', 0)}/{sum(pe.values())}"),
+                         ("Wrong statements to Eleanor caught", f"{caught}/{n_bad}"),
+                         ("Correct statements wrongly flagged", f"{alarms}/{n_good}")]:
+        print(f"  {label:<42}{value:>7}")
     return {"extraction": tally["extraction"], "persona": tally["persona"], "end_to_end": tally["end_to_end"],
             "promises": ptally, "claims_caught": caught,
             "claims_unsupported": n_bad, "claims_false_alarms": alarms, "claims_supported": n_good}
@@ -287,6 +298,7 @@ def main() -> None:
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--replay", action="store_true", help="cache only; no API calls, no key")
     ap.add_argument("--out", default="runs/eval.json")
+    ap.add_argument("--details", action="store_true", help="per-case tables and every score, not just the scorecard")
     a = ap.parse_args()
     llms = [LLM(mode="replay" if a.replay else "record", salt=f"eval-{r + 1}") for r in range(a.runs)]
     with ThreadPoolExecutor(max_workers=8) as pool:
@@ -294,7 +306,7 @@ def main() -> None:
         claim_jobs = [pool.submit(run_claims, llm) for llm in llms]
         calls = [[f.result() for f in run] for run in call_jobs]
         claims = [f.result() for f in claim_jobs]
-    summary = report(calls, claims)
+    summary = report(calls, claims, a.details)
     usage = {}
     for llm in llms:
         for m, u in llm.usage.items():
@@ -302,9 +314,11 @@ def main() -> None:
                 usage.setdefault(m, {}).setdefault(k, 0)
                 usage[m][k] += v
     cost = sum(llm.cost() for llm in llms)
-    for m, u in usage.items():
-        print(f"  {m}: {u['calls']} API calls, {u['cached']} from cache")
-    print(f"  API cost this run: ${cost:.3f}")
+    if a.details:
+        for m, u in usage.items():
+            print(f"  {m}: {u['calls']} API calls, {u['cached']} from cache")
+    print(f"\n  API cost this run: ${cost:.3f}" + (" (replayed from the recorded cache)" if a.replay else ""))
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps({"summary": summary, "calls": calls, "claims": claims}, indent=1, default=str))
-    print(f"Full results with transcripts: {a.out}")
+    print("More    " + ("" if a.details else "--details  every case and score  ·  ")
+          + f"full results with transcripts: {a.out}")
