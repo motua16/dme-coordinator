@@ -27,7 +27,7 @@ uv run dme-eval --replay
 # 4. Failure drills: break one party (silent doctor's office, no supplier, ...) and see where the case stops
 uv run python scripts/drills.py
 
-# Tests (126), no key needed
+# Tests (130), no key needed
 uv run pytest -q
 ```
 
